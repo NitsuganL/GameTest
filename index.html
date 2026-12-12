@@ -106,6 +106,15 @@ button.go{color:#fff2d6;background:radial-gradient(circle at 10px 50%,#d9b060 0 
 .stile canvas{position:static;width:72px;height:72px}
 .stile.lk canvas{filter:brightness(0) drop-shadow(0 0 1.5px #9a8ac0)}
 .stile.lk .sn{color:#9a92a6}
+.sgh{grid-column:1/-1;margin:4px 0 -4px;font:700 13px/1.2 "Cinzel",Georgia,serif;color:#f3d49a;letter-spacing:.06em;text-align:left;text-shadow:0 1px 2px #000}
+.sgh:first-child{margin-top:0}
+#ssel{padding-top:10px}
+/* 4 columns: "Free" and "Buy with gold" share one row (Dark Lord + the three priced skins); 3 columns: each group on its own rows */
+@media (min-width:561px){.sgh.g0{grid-column:1;grid-row:1}.sgh.g1{grid-column:2/5;grid-row:1}.sgh.g0+.stile{grid-column:1;grid-row:2}}
+.stile .sprice{position:absolute;top:5px;right:5px;padding:0 6px;border-radius:999px;background:#0b1020cc;border:1px solid #d9a441;color:#ffd98a;font:700 11px/1.5 "Alegreya Sans",sans-serif}
+.stile .spin{display:block;margin-top:1px;font:600 9px/1.2 "Alegreya Sans",sans-serif;color:#a99fc0;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.sbuy{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;min-height:44px;margin:6px 0;color:#e6dac4;font-size:15px;text-align:center}
+.sbuy:empty{visibility:hidden}
 .stile .lock{position:absolute;top:6px;right:6px;width:15px;height:15px;color:#c9b88a}
 .stile.pv{border-color:#a98bff}
 .stile[aria-pressed=true]{border-color:#d9a441;box-shadow:inset 0 0 0 1px #d9a441,0 0 14px #d9a44188}
@@ -218,6 +227,8 @@ button.quiet{font-size:15px;min-height:42px;padding:6px 18px;opacity:.85}
 .vol{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#c9bca8}.vol input{width:130px;accent-color:#d9a441;cursor:pointer}
 .pvol{justify-content:center;gap:28px;margin:4px 0 6px}
 .pori{justify-content:center;align-items:center;gap:10px;margin:8px 0 4px}.pori span{font-size:14px;color:#c9bca8}.pori button{min-height:40px;padding:6px 18px;font-size:15px}.pori button[aria-pressed=true]{border-color:#d9a441;box-shadow:0 0 0 2px #d9a441 inset;color:#ffe2a6}
+.pbg{display:flex;justify-content:center;align-items:center;gap:10px;margin:6px auto 8px;font-size:14px;color:#c9bca8;cursor:pointer;min-height:40px}
+.pbg input{width:20px;height:20px;margin:0;accent-color:#d9a441;cursor:pointer}
 .onote{margin:2px auto 6px;max-width:440px;font-size:13px;color:#e8c98a}
 .pact{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
 .pact .quiet{background:none;box-shadow:none;border:0;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
@@ -324,11 +335,12 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
   <div id="case" role="dialog" aria-modal="true" aria-label="Opening skin case"><div class="cwin"><div class="cstrip" id="cstrip"></div><div class="cmark"></div></div><p id="caseRes" aria-live="polite"></p><button id="caseClose" hidden>Collect</button></div></section>
   <section class="ov" id="skins"><div class="mm">
     <div class="banner"><h2 style="font-size:clamp(32px,6vw,54px)">Skins</h2><p id="sCount"></p></div>
-    <p class="snote">Pick a skin to wear it. Locked skins are found in end-of-run chests.</p>
+    <p class="snote">Pick a skin to wear it. Skins with a price can be bought with gold; the rest are won from end-of-run chests or the mystery skin case.</p>
     <div class="mmid">
       <div class="sgrid" id="ssel"></div>
       <div class="skinbox" aria-hidden="true"></div>
     </div>
+    <div class="sbuy" id="sbuy" aria-live="polite"></div>
     <button class="back mbtn">Back</button>
   </div></section>
   <section class="ov" id="wpick"><div class="wrap">
@@ -356,6 +368,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
      <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bGfx"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
      <div class="row pvol"><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div>
      <div class="row pori" role="group" aria-label="Screen orientation"><span>Screen</span><button data-ori="landscape" aria-pressed="false">Landscape</button><button data-ori="portrait" aria-pressed="false">Portrait</button></div><p class="onote" hidden></p>
+     <label class="pbg"><input type="checkbox" id="cBg">Keep playing when the game loses focus</label>
      <div class="pact"><button class="go" id="bResume">Resume</button><button class="quiet" id="bQuit">End run</button></div></div>
   </div></section>
   <section class="ov" id="over"><div class="wrap">
@@ -376,7 +389,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=4;const GAME_LABEL='3.1';
+const GAME_VER=5;const GAME_LABEL='0.4.6';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -595,8 +608,11 @@ console.assert(need(1)===7&&need(10)===54,'xp curve');
 const KEY=DEV_CH?'overclock-v1-dev':'overclock-v1';// the dev copy has its own save
 let save={coins:0,up:{},unlock:{missiles:1},start:'missiles',best:0,mute:0,skins:{},skin:'default'};
 // Dark Lord (key 'default', formerly Bone Sovereign) is free; the others only come from end-of-run treasure chests (or the dev code)
-const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1},pyro:{name:'Pyromancer',chest:1},fallen:{name:'The Fallen Sorcerer',chest:1},archangel:{name:'Archangel',chest:1},wraith:{name:'Frost Wraith',chest:1},astral:{name:'Astral Herald',chest:1},countess:{name:'Blood Countess',chest:1},revenant:{name:'Dread Revenant',chest:1}};
-const owned=k=>!SKINS[k].chest||!!save.skins[k];
+const SKINS={default:{name:'Dark Lord'},lich:{name:'Lich Overlord',chest:1},pyro:{name:'Pyromancer',price:1500},fallen:{name:'The Fallen Sorcerer',chest:1},archangel:{name:'Archangel',chest:1},wraith:{name:'Frost Wraith',price:2000},astral:{name:'Astral Herald',chest:1},countess:{name:'Blood Countess',chest:1},revenant:{name:'Dread Revenant',chest:1},wanderer:{name:'Azure Wanderer',price:2500}};
+// SKIN SHOP (dev 0.4.5, owner's split): skins with a price are bought with gold in the Skins menu and never come from a spin;
+// skins with chest:1 are spin-only (end-of-run chest and the mystery skin case). Skins won earlier stay owned either way.
+const SPIN=k=>!!SKINS[k].chest;
+const owned=k=>!(SKINS[k].chest||SKINS[k].price)||!!save.skins[k];
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)save={...save,...s,up:{...s.up},unlock:{missiles:1,...s.unlock},skins:{...s.skins}}}catch(e){}
 if((save.skinV||0)<2){save.skinV=2;save.skin='default'}// one-time switch of older saves to the new default skin
 // debug mode (menu toggle, or #debug in the address): everything unlocked and nothing saved; realSave holds the real progress to restore when it is turned off
@@ -620,7 +636,7 @@ const CHEST_ODDS={half:{boost:.72,up:.24,skin:.04},full:{boost:.40,up:.45,skin:.
 for(const o of Object.values(CHEST_ODDS))console.assert(Math.abs(o.boost+o.up+o.skin-1)<1e-9,'chest odds');
 const pickR=a=>a[Math.random()*a.length|0];
 function openChest(full){
- const o=CHEST_ODDS[full?'full':'half'],r=Math.random(),locked=Object.keys(SKINS).filter(k=>!owned(k)),open=SHOP.filter(it=>U(it.id)<it.max);
+ const o=CHEST_ODDS[full?'full':'half'],r=Math.random(),locked=Object.keys(SKINS).filter(k=>SPIN(k)&&!owned(k)),open=SHOP.filter(it=>U(it.id)<it.max);
  let k=r<o.skin?'skin':r<o.skin+o.up?'up':'boost';
  if(k==='skin'&&!locked.length)k='up';   // nothing left to win: fall back down the table
  if(k==='up'&&!open.length)k='boost';
@@ -677,7 +693,7 @@ const SYN={
  win(t){const e=sEcho(.14,.3,.3);[[523,0],[659,.12],[784,.24],[1047,.42]].forEach(([fr,d],i)=>{sTone('sawtooth',fr,fr,t+d,.01,.09,i===3?.9:.2,sLp(3000));sTone('triangle',fr,fr,t+d,.01,.2,i===3?.9:.2,e)});[523,659,784].forEach(fr=>sTone('triangle',fr,fr,t+.42,.02,.1,.9,e));sBurst('highpass',7000,9000,.7,t+.42,.1,.06,.7)},
  over(t){const e=sEcho(.25,.35,.3),f=sLp(1400);f.connect(e);[[392,0],[349,.35],[311,.7],[294,1.05]].forEach(([fr,d])=>{sTone('triangle',fr,fr*.99,t+d,.02,.25,.5,f);sTone('sine',fr/2,fr/2,t+d,.02,.15,.5,f)});sTone('sine',98,73,t+1.05,.05,.3,1.3,f)}};
 const SG={case:1,ice:.235,smite:.12,atk:.086,boom:.15,hurt:.09,beam:.1,reap:.18,heart:.2,zap:.2,met:.25,hole:.22,cleave:1.06,pick:.225,lvl:.65,boss:.45,chest:1.08,win:1.92,over:.51};// per-sound level, balanced against the older beeps
-function sfx(n,gap=60){if(save.mute)return;const now=performance.now();if(now-(sT[n]||0)<gap)return;sT[n]=now;
+function sfx(n,gap=60){if(save.mute||document.hidden)return;const now=performance.now();if(now-(sT[n]||0)<gap)return;sT[n]=now;
  const sv=vset('sfxv');if(!sv)return;// sound-effects volume slider (0-1)
  if(REC[n]){const a=REC[n].cloneNode();a.volume=REC[n].volume*sv;a.play().catch(()=>{});return}
  if(SYN[n]){try{ac=ac||new AudioContext();const b=ac.createGain();b.gain.value=SG[n]*sv;b.connect(ac.destination);SO=b;SYN[n](ac.currentTime);setTimeout(()=>b.disconnect(),4500)}catch(e){}finally{SO=null}return}
@@ -1042,6 +1058,7 @@ function choose(i){
 
 // ---------- screens ----------
 function show(id){if(previewSkin){previewSkin=null;showSkinLabel()}if(id){$('#hudmenu').hidden=true;$('#bGear').setAttribute('aria-expanded','false')}document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on','#'+o.id===id));$('#hudbtn').style.display=id?'none':'flex'}
+let buyPick=null,buyMsg='';// skin shop: the priced skin waiting for a Buy click, and the message shown after a purchase
 let previewSkin=null;// skin shown in the Skins menu while hovering or focusing a button
 function showSkinLabel(){const k=previewSkin||save.skin;
  document.querySelectorAll('.skinbox').forEach(b=>{b.textContent=SKINS[k].name+(owned(k)?'':' · Locked');if(b.id==='bSkinBox'){const s=document.createElement('small');s.textContent='Change skin';b.append(s)}});
@@ -1049,7 +1066,7 @@ function showSkinLabel(){const k=previewSkin||save.skin;
 function previewOn(e){const b=e.target.closest('[data-skin]');if(!b)return;previewSkin=b.dataset.skin;showSkinLabel()}
 function previewOff(){if(previewSkin===null)return;previewSkin=null;showSkinLabel()}
 // skin case: a strip of skin tiles scrolls past a centre marker, slowing to a stop on the skin already won
-const SKIN_COL={lich:'#9a6bff',pyro:'#ff6a2a',fallen:'#e0457a',archangel:'#ffd35a',wraith:'#8fe6ff',astral:'#6a4bd8',countess:'#e01e3c',revenant:'#2ee6e0'};
+const SKIN_COL={lich:'#9a6bff',pyro:'#ff6a2a',fallen:'#e0457a',archangel:'#ffd35a',wraith:'#8fe6ff',astral:'#6a4bd8',countess:'#e01e3c',revenant:'#2ee6e0',wanderer:'#7fd0ee'};
 function skinPic(k){const T=96,c=document.createElement('canvas');c.width=c.height=T;// g is the main canvas: borrow its corner for one draw, the next frame paints over it
  g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,T,T);g.setTransform(1.5,0,0,1.5,T/2,T*.64);drawSkin(0,k);g.restore();c.getContext('2d').drawImage(cv,0,0,T,T,0,0,T,T);return c}
 function openCase(win){const ks=Object.keys(SKINS).filter(k=>SKINS[k].chest),N=48,WI=42,STEP=126,pics={},st=$('#cstrip');ks.forEach(k=>pics[k]=skinPic(k));
@@ -1080,13 +1097,19 @@ function renderMenu(){
  setTabs();
  {const ks=Object.keys(SKINS),lock='<svg class="lock" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z"/></svg>';
   $('#sCount').textContent=ks.filter(owned).length+' / '+ks.length+' collected';
-  $('#ssel').innerHTML=ks.map(k=>{const o=owned(k),eq=save.skin===k;
-   return`<button class="stile${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}"${o?'':' aria-disabled="true"'} aria-label="${SKINS[k].name}${o?'':', locked'}${eq?', equipped':''}">${eq?'<span class="eq">Equipped</span>':''}${o?'':lock}<span class="sn">${SKINS[k].name}</span></button>`}).join('');
+  // grouped by how each skin is unlocked (owner's request): the free skin, the three bought with gold together, then the spin-only ones
+  const grp=[['Free',ks.filter(k=>!SKINS[k].price&&!SPIN(k))],['Buy with gold',ks.filter(k=>SKINS[k].price)],['Spin only',ks.filter(SPIN)]];
+  $('#ssel').innerHTML=grp.filter(([,g])=>g.length).map(([t,g],i)=>`<h3 class="sgh g${i}">${t}</h3>`+g.map(k=>{const o=owned(k),eq=save.skin===k;
+   return`<button class="stile${o?'':' lk'}" data-skin="${k}" aria-pressed="${eq}"${o?'':' aria-disabled="true"'} aria-label="${SKINS[k].name}${o?'':SKINS[k].price?', locked, costs '+SKINS[k].price+' gold':', locked, spin only'}${eq?', equipped':''}">${eq?'<span class="eq">Equipped</span>':''}${o?'':SKINS[k].price?`<span class="sprice">${SKINS[k].price}g</span>`:lock}<span class="sn">${SKINS[k].name}</span>${!o&&SPIN(k)?'<span class="spin">Spin only</span>':''}</button>`}).join('')).join('');
   $('#ssel').querySelectorAll('.stile').forEach(t=>{const c=skinPic(t.dataset.skin);c.setAttribute('aria-hidden','true');t.prepend(c)})}
  previewSkin=null;showSkinLabel();
- {const nLocked=Object.keys(SKINS).filter(k=>!owned(k)).length,maxed=SHOP.every(it=>U(it.id)>=it.max),rich=save.coins>=RESET_GOLD;// trade-in: asks once more before wiping the upgrade table
+ {const k=buyPick,el=$('#sbuy');// buy bar for the priced skin last clicked
+  if(!k||owned(k)){buyPick=null;el.innerHTML=buyMsg}
+  else{const pr=SKINS[k].price,need=pr-Math.floor(save.coins);el.innerHTML=need>0?`<span>${SKINS[k].name} costs ${pr} gold. You have ${Math.floor(save.coins)}, so you need ${need} more.</span>`
+   :`<span>Buy ${SKINS[k].name} for ${pr} gold? You have ${Math.floor(save.coins)}.</span><button class="go" data-sbuy="${k}">Buy · ${pr} gold</button><button data-sbuy="">Cancel</button>`}}
+ {const nLocked=Object.keys(SKINS).filter(k=>SPIN(k)&&!owned(k)).length,maxed=SHOP.every(it=>U(it.id)>=it.max),rich=save.coins>=RESET_GOLD;// trade-in: asks once more before wiping the upgrade table
   $('#reset').innerHTML=resetArm?`<button class="go" data-reset="yes">Yes, pay ${RESET_GOLD} gold and remove every upgrade</button><button data-reset="no">Cancel</button>`
-   :`<button data-reset="arm" ${!nLocked||!maxed||!rich?'disabled':''}>${!nLocked?'Every skin is already unlocked':!maxed?'Max every upgrade first':!rich?'Requires '+RESET_GOLD+' gold':'Open a mystery skin case · '+RESET_GOLD+' gold'}</button>`;
+   :`<button data-reset="arm" ${!nLocked||!maxed||!rich?'disabled':''}>${!nLocked?'Every spin-only skin is already unlocked':!maxed?'Max every upgrade first':!rich?'Requires '+RESET_GOLD+' gold':'Open a mystery skin case · '+RESET_GOLD+' gold'}</button>`;
   const nMax=SHOP.filter(it=>U(it.id)>=it.max).length,bar=(lab,v,mx,txt)=>`<div><span>${lab}</span><i><b style="width:${Math.min(100,v/mx*100)}%"></b></i><span>${txt}</span></div>`;
   $('#tradeProg').innerHTML=nLocked?`<div class="prog">${bar('Upgrades maxed',nMax,SHOP.length,nMax+' / '+SHOP.length)}${bar('Gold',Math.min(save.coins,RESET_GOLD),RESET_GOLD,Math.min(save.coins,RESET_GOLD)+' / '+RESET_GOLD)}</div>`:'';
   $('#resetMsg').textContent=resetMsg}
@@ -1114,7 +1137,7 @@ function pause(){if(state!=='play')return;state='pause';
  $('#pStat').innerHTML=[[`${hp} / ${mx}<i><b style="display:block;width:${hp/mx*100}%"></b></i>`,'Health'],[fmt(R.t)+(R.endless?'':' <small>/ 10:00</small>'),R.endless?'Endless':'Time'],[R.lvl,'Level'],[Math.floor(R.coins),'Gold'],[R.kills,'Slain']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#pWl').innerHTML=Object.entries(R.w).map(([k,l])=>bchip(k,WP[k].name,l,WMAX,WP[k].col)).join('');
  $('#pPl').innerHTML=Object.entries(R.p).map(([k,l])=>bchip(k,PS[k].name,l,pmax(k),'#d9a441')).join('')||'<span class="sub">None yet</span>';
- $('#pWup').innerHTML=wupHTML();$('#pDbg').hidden=!DEBUG;syncProxies();oriNote('');setOri();
+ $('#pWup').innerHTML=wupHTML();$('#pDbg').hidden=!DEBUG;$('#cBg').checked=!!save.bg;syncProxies();oriNote('');setOri();
  const q=$('#bQuit');q.classList.remove('armed');q.textContent=R.endless?'Claim victory':'End run';
  show('#pause');$('#bResume').focus();musVol()}
 function resume(){state='play';show(null);hold=HOLD;musVol()}
@@ -1167,7 +1190,7 @@ const setDevBtn=()=>{const b=$('#bDev');b.textContent=DEBUG?'Debug: ON (not save
 // turning debug off restores the real progress exactly; only sound, music, DPS and zoom settings changed meanwhile are kept
 function setDev(on){if(on===DEBUG)return;DEBUG=on;
  if(on){realSave=JSON.parse(JSON.stringify(save));save=unlockAll(save)}
- else if(realSave){save={...realSave,mute:save.mute,nomus:save.nomus,sfxv:save.sfxv,musv:save.musv,dps:save.dps,zoom:save.zoom,ori:save.ori,gfx:save.gfx};realSave=null}
+ else if(realSave){save={...realSave,mute:save.mute,nomus:save.nomus,sfxv:save.sfxv,musv:save.musv,dps:save.dps,zoom:save.zoom,ori:save.ori,gfx:save.gfx,bg:save.bg};realSave=null}
  setDevBtn();renderMenu()}
 // save export / import: export downloads the real progress as JSON (never the debug unlock-all copy);
 // import checks the file, asks before overwriting, writes it to localStorage and reloads so the normal load and migration code runs on it
@@ -1340,7 +1363,7 @@ function paintEnemy(g,type,r,t){
 function drawPlayer(){
  g.save();g.translate(R.x,R.y);g.scale(PLAYER_SCALE,PLAYER_SCALE);if(R.inv>0&&(R.t*20|0)%2)g.globalAlpha=.45;
  // floats: slow hover bob (shadow shrinks as it rises), robe hem trails behind while moving and ripples gently
- const bob=RM||save.skin==='countess'||save.skin==='revenant'?0:Math.sin(R.t*3)*2.5;// the countess and the revenant walk on the ground instead of hovering
+ const bob=RM||save.skin==='countess'||save.skin==='revenant'||save.skin==='wanderer'?0:Math.sin(R.t*3)*2.5;// the countess and the revenant walk on the ground instead of hovering
  g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(0,21,12-bob*.8,3.5,0,0,7);g.fill();
  g.scale(R.face,1);g.translate(0,-4-bob);const s=(R.moving?-2.5:0)+(RM?0:Math.sin(R.t*4)*.8);
  if(!OUTLINE){drawSkin(s,0,R.moving);g.restore();return}
@@ -1371,6 +1394,7 @@ function drawSkin(s,key,walk){
  if(key==='wraith')return drawWraith(s);
  if(key==='astral')return drawAstral(s);
  if(key==='revenant')return drawRevenant(s,walk);
+ if(key==='wanderer')return drawWanderer(s,walk);
  drawDarkLord(s);
 }
 // Dark Lord (the free starter skin): a hooded sorcerer, not undead. Face lost in shadow with two ember eyes, an iron spike crown worn over the hood,
@@ -1876,6 +1900,59 @@ function drawFallen(s){
  g.lineCap='butt';
  g.restore();
 }
+// Azure Wanderer skin (original design): a calm traveller with long sky-blue hair and golden eyes, a long open charcoal coat with a
+// dark fur collar held by a silver crescent clasp, slate tunic with a gold trim line, brown belt, loose grey trousers tucked into laced
+// boots. Own touches: silver-trimmed coat edges with faint blue runes at the hem, and a glowing water orb floating over the right hand.
+// Walks on the ground (no hover) like the countess and the revenant.
+function drawWanderer(s,walk){
+ const t=RM?0:ct(),ph=walk&&!RM?R.t*9:0,wk=walk&&!RM?1:0,poly=(c,...p)=>{g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()},
+  coat='#1f2433',coatHi='#2e3548',tunic='#3b4459',pants='#70778a',pantsSh='#575d6e',boot='#3b2a24',bootHi='#5a4236',fur='#2a2326',silver='#cfd8e6',
+  gold='#d9b45a',hair='#7fd0ee',hairHi='#c4efff',hairSh='#4ea6cc',skin='#f6e6dc',eye='#e6b530',rune='#6fd8ff';
+ const up=wk?-Math.abs(Math.cos(ph))*.9:Math.sin(t*2)*.25,hs=(RM?0:Math.sin(t*2.3)*.4)+s*.3,cs=s*.8+(wk?Math.sin(ph)*.6:(RM?0:Math.sin(t*1.6)*.3));// hs: hair sway; cs: coat-tail swing
+ g.save();g.translate(0,up+(walk===undefined?0:6));g.translate(0,18);g.scale(1.15,1.15);g.translate(0,-18);// in play +6 plants the boots on the shadow; menu tiles keep the shared framing. Drawn 15% larger (grown about the feet) at the owner's request
+ // long coat, back half: two tails reaching below the knees, swinging with the stride
+ g.fillStyle=coat;g.beginPath();g.moveTo(-4.6,-13);g.quadraticCurveTo(-6.4,0,-7.6+cs,14.6);g.lineTo(-3.2+cs,13.4);g.lineTo(0,4);g.lineTo(3.2+cs,13.4);g.lineTo(7.6+cs,14.6);g.quadraticCurveTo(6.4,0,4.6,-13);g.closePath();g.fill();
+ // long sky-blue hair behind the shoulders, down to the waist
+ g.fillStyle=hairSh;g.beginPath();g.moveTo(-3.7,-21);g.quadraticCurveTo(-4.2,-25,0,-25.2);g.quadraticCurveTo(4.2,-25,3.7,-21);g.quadraticCurveTo(5.4,-11,5.2+hs,-2.4);g.lineTo(2.8+hs,-3.6);g.lineTo(2.2,-13);g.lineTo(-2.2,-13);g.lineTo(-2.8+hs,-3.6);g.lineTo(-5.2+hs,-2.4);g.quadraticCurveTo(-5.4,-11,-3.7,-21);g.closePath();g.fill();
+ // legs: loose grey trousers tucked into laced boots; in step when walking
+ for(const i of[0,1]){const sg=i?1:-1,q=ph+(i?Math.PI:0),fx=sg*1.7+(wk?Math.sin(q)*3:0),fy=17.6-(wk?Math.max(0,Math.cos(q))*1.5:0),kx=(sg*1.6+fx)/2+.4,ky=(-1+fy)/2+1;
+  g.lineCap='round';g.strokeStyle=i?pants:pantsSh;g.lineWidth=3.2;g.beginPath();g.moveTo(sg*1.6,-1);g.lineTo(kx,ky);g.lineTo(fx,fy-5.2);g.stroke();
+  g.strokeStyle=boot;g.lineWidth=2.3;g.beginPath();g.moveTo(fx,fy-5.4);g.lineTo(fx,fy-.8);g.stroke();
+  g.strokeStyle=bootHi;g.lineWidth=.3;g.beginPath();for(let y=fy-4.8;y<fy-1;y+=1){g.moveTo(fx-.7,y);g.lineTo(fx+.7,y+.5)}g.stroke();// laces
+  g.fillStyle=boot;g.beginPath();g.ellipse(fx+.6,fy,1.8,.65,0,0,7);g.fill()}
+ g.lineCap='butt';
+ // slate tunic with a gold trim line running down from the collar
+ g.fillStyle=tunic;g.beginPath();g.moveTo(-3.6,-13.2);g.quadraticCurveTo(-4.1,-7,-3.6,-.6);g.lineTo(3.6,-.6);g.quadraticCurveTo(4.1,-7,3.6,-13.2);g.quadraticCurveTo(0,-14,-3.6,-13.2);g.closePath();g.fill();
+ g.strokeStyle=gold;g.lineWidth=.35;g.beginPath();g.moveTo(-1.6,-13.4);g.lineTo(0,-10.8);g.lineTo(1.6,-13.4);g.moveTo(0,-10.8);g.lineTo(0,-.8);g.stroke();
+ // brown belt with a silver buckle
+ g.fillStyle='#4a3428';g.fillRect(-3.9,-3.6,7.8,1.4);g.strokeStyle=silver;g.lineWidth=.35;g.strokeRect(-.8,-3.7,1.6,1.6);
+ // coat front: open panels down both sides, silver-trimmed edges, faint runes glowing at the hem
+ for(const k of[-1,1]){g.fillStyle=k<0?coat:coatHi;g.beginPath();g.moveTo(k*2.2,-13.6);g.lineTo(k*4.8,-13);g.quadraticCurveTo(k*5.8,-2,k*6.6+cs,10.6);g.lineTo(k*3.4+cs,9.4);g.quadraticCurveTo(k*3.4,-2,k*2.6,-9);g.closePath();g.fill();
+  g.strokeStyle=silver;g.lineWidth=.3;g.beginPath();g.moveTo(k*2.6,-9);g.quadraticCurveTo(k*3.4,-2,k*3.4+cs,9.4);g.lineTo(k*6.6+cs,10.6);g.stroke();
+  if(!RM){g.fillStyle=rune;g.globalAlpha=.45+.35*Math.sin(t*2+k);for(const d of[0,1,2])g.fillRect(k*(4+d*.9)+cs-.25,9.6+d*.32,.5,.5);g.globalAlpha=1}}
+ // sleeves: left hand on the hip, right arm relaxed with fingerless gloves
+ g.lineCap='round';g.strokeStyle=coat;g.lineWidth=2;g.beginPath();g.moveTo(-4.4,-12.4);g.lineTo(-6.6,-7);g.lineTo(-4.2,-3.4);g.moveTo(4.4,-12.4);g.lineTo(6,-6.6);g.lineTo(6.6,-2.4);g.stroke();
+ g.strokeStyle=silver;g.lineWidth=.35;g.beginPath();g.moveTo(-6.9,-7.4);g.lineTo(-6,-6.4);g.moveTo(5.5,-6.9);g.lineTo(6.6,-6.3);g.stroke();
+ g.lineCap='butt';g.fillStyle='#15161c';g.beginPath();g.arc(-4,-3.3,.95,0,7);g.arc(6.7,-1.9,.95,0,7);g.fill();g.fillStyle=skin;g.fillRect(-4.4,-3.9,.8,.5);g.fillRect(6.3,-1.5,.8,.6);
+ // water orb hovering over the right hand, with a slow inner swirl
+ {const oy=RM?0:Math.sin(t*2.2)*.6,ox=7.4,yy=-5.4+oy,og=g.createRadialGradient(ox-.5,yy-.5,.2,ox,yy,2.2);og.addColorStop(0,'#e8fbff');og.addColorStop(.5,'#5ccdf5');og.addColorStop(1,'rgba(40,140,220,.15)');
+  g.fillStyle=og;g.beginPath();g.arc(ox,yy,2.2,0,7);g.fill();
+  if(!RM){g.strokeStyle='rgba(230,250,255,.7)';g.lineWidth=.3;g.beginPath();g.arc(ox,yy,1.2,t*3,t*3+2.2);g.stroke()}}
+ // shoulders, then the dark fur collar with a silver crescent clasp
+ for(const k of[-1,1]){g.fillStyle=coatHi;g.beginPath();g.ellipse(k*4.4,-12.6,1.9,1.3,0,0,7);g.fill()}
+ g.fillStyle=fur;for(const[x,y,r]of[[-3.2,-14.2,1.5],[-1.6,-15.2,1.6],[0,-15.4,1.6],[1.6,-15.2,1.6],[3.2,-14.2,1.5],[-2.4,-13.4,1.3],[2.4,-13.4,1.3]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ g.strokeStyle=silver;g.lineWidth=.45;g.beginPath();g.arc(0,-13.4,.8,-.6,Math.PI+.6,true);g.stroke();
+ // head: fair face, golden eyes, a small calm smile
+ g.fillStyle=skin;g.beginPath();g.moveTo(-3,-20.6);g.quadraticCurveTo(-3,-17.2,0,-16.3);g.quadraticCurveTo(3,-17.2,3,-20.6);g.quadraticCurveTo(3,-23.8,0,-23.8);g.quadraticCurveTo(-3,-23.8,-3,-20.6);g.fill();
+ for(const k of[-1,1]){g.fillStyle='#fff';g.beginPath();g.ellipse(k*1.25,-20.2,.78,.55,0,0,7);g.fill();g.fillStyle=eye;g.beginPath();g.arc(k*1.2,-20.15,.45,0,7);g.fill();
+  g.fillStyle='#3a2606';g.beginPath();g.arc(k*1.2,-20.15,.18,0,7);g.fill();g.fillStyle='#fff';g.fillRect(k*1.2-.32,-20.5,.2,.2);
+  g.strokeStyle='#1d2a3a';g.lineWidth=.3;g.beginPath();g.moveTo(k*2.05,-20.3);g.quadraticCurveTo(k*1.3,-21,k*.45,-20.5);g.stroke()}
+ g.strokeStyle='#b0706a';g.lineWidth=.28;g.beginPath();g.moveTo(-.5,-17.6);g.quadraticCurveTo(0,-17.2,.5,-17.6);g.stroke();
+ // front hair: soft bangs and long face-framing locks over the coat
+ g.fillStyle=hair;g.beginPath();g.moveTo(-3.4,-19.6);g.quadraticCurveTo(-3.3,-25,.2,-24.9);g.quadraticCurveTo(3.6,-24.7,3.5,-19.6);g.quadraticCurveTo(2.7,-21.4,1.8,-22.2);g.quadraticCurveTo(1.6,-20.8,.9,-20.6);g.quadraticCurveTo(.4,-22.2,-.4,-22.6);g.quadraticCurveTo(-.9,-21,-1.8,-20.9);g.quadraticCurveTo(-2.2,-22,-2.4,-22.2);g.quadraticCurveTo(-2.9,-21,-3.4,-19.6);g.closePath();g.fill();
+ for(const k of[-1,1])poly(hair,k*2.8,-21.6,k*3.7,-21,k*4.2+hs*.6,-8.6,k*3+hs*.6,-9.8);
+ g.strokeStyle=hairHi;g.lineWidth=.35;g.beginPath();g.moveTo(-1.8,-24.2);g.quadraticCurveTo(0,-24.9,1.8,-24.2);g.moveTo(-3.3,-19);g.quadraticCurveTo(-3.8,-14,-3.6+hs*.6,-10);g.moveTo(3.3,-19);g.quadraticCurveTo(3.8,-14,3.6+hs*.6,-10);g.stroke();
+ g.restore()}
 // The Dread Revenant skin, an original design inspired by a reference the user supplied: a black knight in spiked plate with skull-faced pauldrons,
 // a horned helm with a slit of cyan soul light for a visor, and two huge jagged greatswords studded with glowing skull eyes: one carried on his right-side shoulder,
 // blade laid back behind the helm, one held on his left, forward and low, over a faint rotating rune circle. Drawn side-on so he walks with a front-to-back stride
@@ -2352,7 +2429,7 @@ const HOLD=.3;let hold=0;
 // slow-device hint: if a run averages under 25 fps for 6 s on Graphics: High, suggest Graphics: Low (once per session)
 let slowT=0,slowN=0,slowTold=0;
 function slowCheck(raw){if(state!=='play'||GFX_LOW||slowTold||raw>.25||!R)return;slowT+=raw;slowN++;if(slowT>=6){if(slowN/slowT<25){slowTold=1;toast('Running slowly? Pause and set Graphics: Low')}slowT=0;slowN=0}}
-function loop(ts){const raw=(ts-last)/1000||0,dt=Math.min(.05,raw);last=ts;slowCheck(raw);zoomT=Math.max(0,zoomT-dt);if(state==='play'){if(hold>0)hold-=dt;else update(dt)}draw();requestAnimationFrame(loop)}
+function loop(ts){const raw=(ts-last)/1000||0,dt=Math.min(.05,raw);last=ts;slowCheck(raw);zoomT=Math.max(0,zoomT-dt);if(state==='play'&&!(document.hidden&&save.bg)){if(hold>0)hold-=dt;else update(dt)}draw();requestAnimationFrame(loop)}
 
 // ---------- input ----------
 addEventListener('keydown',e=>{keys[e.code]=true;
@@ -2366,8 +2443,19 @@ addEventListener('keydown',e=>{keys[e.code]=true;
  if(e.code==='KeyN'){save.nomus=save.nomus?0:1;store();setMusic();syncProxies()}
  if(e.code==='KeyT'&&(state==='play'||state==='pause')){save.dps=save.dps?0:1;store();setDps()}});
 addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('blur',()=>{keys={};pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+// losing focus pauses the run, unless the player ticked "Keep playing when the game loses focus" on the pause screen (save.bg).
+// Held keys are still let go, so none stay stuck. A hidden tab or minimised app is frozen by the browser itself either way.
+addEventListener('blur',()=>{keys={};if(!save.bg)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!save.bg)pause()});
+// ...and with that box ticked the run also goes on while the page is hidden (other tab, minimised, phone app switch). Browsers stop
+// drawing a hidden page and let its timers fire only about once a second (less after a few minutes), so this timer steps the game
+// instead, catching up the time that passed in 0.05 s steps, at most 20 s per tick. Sound effects stay quiet while hidden.
+// A level-up or the end of the run stops it there, waiting for the player to come back.
+let bgLast=0;
+setInterval(()=>{if(!document.hidden||!save.bg||state!=='play'){bgLast=0;return}
+ const now=performance.now();if(!bgLast){bgLast=now;return}
+ let t=Math.min(20,(now-bgLast)/1000);bgLast=now;
+ while(t>0&&state==='play'){const d=Math.min(.05,t);t-=d;if(hold>0)hold-=d;else update(d)}},250);
 const mouse={x:0,y:0,on:0};// mouse position over the canvas, for the HUD icon tooltips
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect();mouse.x=e.clientX-r.left;mouse.y=e.clientY-r.top;mouse.on=1});cv.addEventListener('pointerleave',()=>mouse.on=0);
 // settings gear: opens the small panel with zoom, fullscreen, DPS and sound; tapping the play area closes it
@@ -2404,13 +2492,16 @@ const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.c
  if(b.id==='bHow'){const t=$('#howTxt'),open=t.hidden;t.hidden=!open;b.setAttribute('aria-expanded',String(open));return}
  if(b.id==='bUpg'||b.id==='bSkins'||b.id==='bSkinBox'){const p=b.id==='bUpg'?'#upg':'#skins';show(p);$(p+' .back').focus();return}
  if(b.id==='caseClose'){$('#case').classList.remove('on');resetMsg=$('#caseRes').textContent+' Equip it from the Skins menu.';renderMenu();$('[data-reset]').focus();return}// name shown under the button only after the reel, so it isn't spoiled behind the case
- if(b.classList.contains('back')){resetArm=0;resetMsg='';renderMenu();show('#menu');$('#bStart').focus();return}
+ if(b.classList.contains('back')){resetArm=0;resetMsg='';buyPick=null;buyMsg='';renderMenu();show('#menu');$('#bStart').focus();return}
  let focus;
  if(b.dataset.reset){const r=b.dataset.reset;resetArm=r==='arm'?1:0;resetMsg='';
-  if(r==='yes'){const L=Object.keys(SKINS).filter(k=>!owned(k));if(L.length&&SHOP.every(it=>U(it.id)>=it.max)&&save.coins>=RESET_GOLD){const s=pickR(L);save.coins-=RESET_GOLD;save.up={};save.skins[s]=1;setTimeout(()=>openCase(s))}}// saved before the reel spins, so closing the page mid-spin loses nothing; the reel only reveals it
+  if(r==='yes'){const L=Object.keys(SKINS).filter(k=>SPIN(k)&&!owned(k));if(L.length&&SHOP.every(it=>U(it.id)>=it.max)&&save.coins>=RESET_GOLD){const s=pickR(L);save.coins-=RESET_GOLD;save.up={};save.skins[s]=1;setTimeout(()=>openCase(s))}}// saved before the reel spins, so closing the page mid-spin loses nothing; the reel only reveals it
   focus='[data-reset]'}
  if(b.dataset.unl){const k=b.dataset.unl;if(save.coins>=WP[k].price){save.coins-=WP[k].price;save.unlock[k]=1;save.start=k;focus='[data-unl]'}}
- else if(b.dataset.skin){if(!owned(b.dataset.skin)){previewSkin=b.dataset.skin;showSkinLabel();return}save.skin=b.dataset.skin;focus=`[data-skin="${b.dataset.skin}"]`}
+ else if(b.dataset.sbuy!==undefined){const k=b.dataset.sbuy;buyPick=null;buyMsg='';
+  if(k&&SKINS[k]&&SKINS[k].price&&!owned(k)&&save.coins>=SKINS[k].price){save.coins-=SKINS[k].price;save.skins[k]=1;save.skin=k;buyMsg='You bought '+SKINS[k].name+'. It is now equipped.';sfx('lvl');focus=`[data-skin="${k}"]`}
+  else focus='#ssel .stile'}
+ else if(b.dataset.skin){buyMsg='';const sk=b.dataset.skin;if(!owned(sk)){buyPick=SKINS[sk].price?sk:null;renderMenu();previewSkin=sk;showSkinLabel();($('[data-sbuy]')||$(`#ssel [data-skin="${sk}"]`)).focus();return}buyPick=null;save.skin=sk;focus=`[data-skin="${b.dataset.skin}"]`}
  else if(b.dataset.buy){const it=SHOP.find(s=>s.id===b.dataset.buy);if(U(it.id)<it.max&&save.coins>=cost(it)){save.coins-=cost(it);save.up[it.id]=U(it.id)+1;focus=`[data-buy="${it.id}"]`}}
  store();renderMenu();const f=focus&&$(focus);(f&&!f.disabled?f:ov.querySelector('.back')||$('#bStart')).focus()};
 for(const id of['#menu','#upg','#skins','#wpick'])$(id).addEventListener('click',menuClick);
@@ -2427,6 +2518,7 @@ $('#fImp').onchange=e=>{const f=e.target.files[0];if(f)importSave(f)};
 $('#bDps').onclick=e=>{save.dps=save.dps?0:1;store();setDps();e.currentTarget.blur()};
 $('#bMute').onclick=()=>{save.mute=save.mute?0:1;store();setMute()};
 $('#bMusic').onclick=()=>{save.nomus=save.nomus?0:1;store();setMusic()};
+$('#cBg').onchange=e=>{save.bg=e.target.checked?1:0;store()};// keep playing without focus (save.bg)
 $('#bGfx').onclick=()=>{save.gfx=save.gfx==='low'?'':'low';store();setGfx()};
 // dragging a volume slider changes the level live; letting go saves it, and the sound slider plays a short test sound at the new level
 document.querySelectorAll('[data-vol]').forEach(i=>{i.addEventListener('input',()=>{save[i.dataset.vol]=i.value/100;setVols();musVol()});
