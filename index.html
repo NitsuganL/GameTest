@@ -284,7 +284,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
       <div class="mbtns"><button class="go mbtn" id="bStart">Start</button><button class="mbtn" id="bUpg">Upgrades</button><button class="mbtn" id="bSkins">Skins</button></div>
       <button class="skinbox" id="bSkinBox"></button>
     </div>
-    <p class="mfoot"><button class="linkbtn" id="bHow" aria-expanded="false" aria-controls="howTxt">How to play</button><button class="linkbtn" id="bExp">Export save</button><button class="linkbtn" id="bImp">Import save</button><button class="linkbtn" id="bInstall" hidden>Install app</button><input type="file" id="fImp" accept=".json,application/json" hidden><span id="howTxt" hidden>WASD or arrow keys to move. On touch screens, drag anywhere. P or Esc pauses, M mutes, N turns the music off.</span><small class="credit">Music: "Rynos Theme" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="gVer"></span></small></p>
+    <p class="mfoot"><button class="linkbtn" id="bHow" aria-expanded="false" aria-controls="howTxt">How to play</button><button class="linkbtn" id="bExp">Export save</button><button class="linkbtn" id="bImp">Import save</button><button class="linkbtn" id="bInstall" hidden>Install app</button><button class="linkbtn" id="bDl" hidden>Download game</button><input type="file" id="fImp" accept=".json,application/json" hidden><span id="howTxt" hidden>WASD or arrow keys to move. On touch screens, drag anywhere. P or Esc pauses, M mutes, N turns the music off.</span><small class="credit">Music: "Rynos Theme" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="gVer"></span></small></p>
   </div><button id="bDev" class="devtog" aria-pressed="false">Debug: unlock all</button></section>
   <section class="ov" id="upg"><div class="wrap">
     <div class="uhead"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Upgrades</h2><span class="coins" id="uCoins" role="status"></span><button class="back">Back</button></div>
@@ -337,7 +337,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 <script>
 // GAME VERSION: raise by 1 for every release pushed to GitHub, and set the same number in version.json there.
 // The Android app compares the two to decide whether to download the new index.html.
-const GAME_VER=1;
+const GAME_VER=2;
 document.getElementById('gVer').textContent='v'+GAME_VER;
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -359,6 +359,15 @@ if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;document.getElementById('bInstall').hidden=false});
 document.getElementById('bInstall').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;document.getElementById('bInstall').hidden=true};
 addEventListener('appinstalled',()=>{document.getElementById('bInstall').hidden=true});
+// "Download game" link in the menu footer: saves the game as one HTML file ("Dark Lord vN.html") that plays offline when opened.
+// It saves the clean file from the site (or the copy stored for offline play), not the page as it is now. Hidden when the
+// game is already opened from a file, since that person already has it.
+if(location.protocol!=='file:'){const b=document.getElementById('bDl');b.hidden=false;
+ b.onclick=async()=>{const was=b.textContent;b.textContent='Downloading…';b.disabled=true;
+  try{const r=await fetch('index.html');if(!r.ok)throw 0;const t=await r.text(),m=t.match(/const GAME_VER=(\d+);/),
+    u=URL.createObjectURL(new Blob([t],{type:'text/html'})),a=document.createElement('a');
+   a.href=u;a.download='Dark Lord'+(m?' v'+m[1]:'')+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);b.textContent=was}
+  catch(e){b.textContent='Download failed, try again'}finally{b.disabled=false}}}
 </script>
 <script>
 {
