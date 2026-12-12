@@ -267,18 +267,9 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
  #hudbtn button{min-height:38px;padding:4px 12px;font-size:14px}
  #hudbtn .zb{min-width:40px;padding:6px 0;font-size:20px}
 }
-/* Gentle rotate hint when held in portrait on a narrow touch screen */
-#rotHint{display:none;position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:rgba(12,18,38,.94);border:2px solid #d9a441;border-radius:999px;padding:6px 14px;font-size:13px;color:#f3d49a;white-space:nowrap;box-shadow:0 4px 16px #000b;pointer-events:none}
-@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
- #rotHint{display:block}
-}
-/* Portrait chosen in Settings: no landscape nag; instead nudge back to portrait when held sideways on a phone */
-html[data-ori=portrait] #rotHint{display:none}
-@media (orientation:landscape) and (max-height:600px) and (pointer:coarse){html[data-ori=portrait] #rotHint{display:block}}
 </style></head><body>
 <div class="cab">
   <canvas id="cv" aria-label="Game area"></canvas>
-  <div id="rotHint" aria-live="polite">Rotate device to landscape for best view</div>
   <div id="hudbtn" class="row"><button id="bPause">Pause</button><button id="bGear" aria-label="Settings" aria-expanded="false" aria-controls="hudmenu">⚙</button>
    <div id="hudmenu" hidden><div class="row"><button class="zb" id="bZoomOut" aria-label="Zoom out">−</button><button class="zb" id="bZoomIn" aria-label="Zoom in">+</button></div><button id="bFs" aria-pressed="false">Fullscreen</button><button id="bDps" aria-pressed="false">DPS off</button><button id="bMute" aria-pressed="false">Sound on</button><button id="bMusic" aria-pressed="false">Music on</button><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div></div>
   <section class="ov on" id="menu"><div class="mm">
@@ -350,7 +341,7 @@ html[data-ori=portrait] #rotHint{display:none}
 <script>
 // GAME VERSION: raise by 1 for every release pushed to GitHub, and set the same number in version.json there.
 // The Android app compares the two to decide whether to download the new index.html.
-const GAME_VER=3;
+const GAME_VER=4;
 document.getElementById('gVer').textContent='v'+GAME_VER;
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -2293,9 +2284,9 @@ cv.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerI
 const joyEnd=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(e.pointerId===joy.id)joy.on=0};cv.addEventListener('pointerup',joyEnd);cv.addEventListener('pointercancel',joyEnd);
 // SCREEN ORIENTATION (Settings and pause screen): save.ori = 'landscape' (default, as before) or 'portrait'.
 // Locks the screen where the browser allows it: Android Chrome in fullscreen or as the installed app. iPhones and
-// normal browser tabs don't allow locking, so there the choice only changes the rotate hint, and a note says to turn the phone.
+// normal browser tabs don't allow locking; there picking an option shows a note to turn the phone.
 const oriOf=()=>save.ori==='portrait'?'portrait':'landscape';
-const setOri=()=>{const o=oriOf();document.documentElement.dataset.ori=o;$('#rotHint').textContent='Rotate device to '+o+' for best view';
+const setOri=()=>{const o=oriOf();document.documentElement.dataset.ori=o;
  document.querySelectorAll('[data-ori]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ori===o)))};
 const oriNote=t=>document.querySelectorAll('.onote').forEach(p=>{p.textContent=t;p.hidden=!t});
 const touchDev=matchMedia('(pointer:coarse)').matches;
