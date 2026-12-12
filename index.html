@@ -217,8 +217,6 @@ button.quiet{font-size:15px;min-height:42px;padding:6px 18px;opacity:.85}
 .pset{justify-content:center;margin:18px 0 6px}.pset button{min-height:40px;padding:6px 18px;font-size:15px}
 .vol{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#c9bca8}.vol input{width:130px;accent-color:#d9a441;cursor:pointer}
 .pvol{justify-content:center;gap:28px;margin:4px 0 6px}
-.pori{justify-content:center;align-items:center;gap:10px;margin:8px 0 4px}.pori span{font-size:14px;color:#c9bca8}.pori button{min-height:40px;padding:6px 18px;font-size:15px}.pori button[aria-pressed=true]{border-color:#d9a441;box-shadow:0 0 0 2px #d9a441 inset;color:#ffe2a6}
-.onote{margin:2px auto 6px;max-width:440px;font-size:13px;color:#e8c98a}
 .pact{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
 .pact .quiet{background:none;box-shadow:none;border:0;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
 .pact .quiet.armed{text-decoration:none;border-radius:6px}
@@ -267,9 +265,15 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
  #hudbtn button{min-height:38px;padding:4px 12px;font-size:14px}
  #hudbtn .zb{min-width:40px;padding:6px 0;font-size:20px}
 }
+/* Gentle rotate hint when held in portrait on a narrow touch screen */
+#rotHint{display:none;position:fixed;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;background:rgba(12,18,38,.94);border:2px solid #d9a441;border-radius:999px;padding:6px 14px;font-size:13px;color:#f3d49a;white-space:nowrap;box-shadow:0 4px 16px #000b;pointer-events:none}
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
+ #rotHint{display:block}
+}
 </style></head><body>
 <div class="cab">
   <canvas id="cv" aria-label="Game area"></canvas>
+  <div id="rotHint" aria-live="polite">Rotate device to landscape for best view</div>
   <div id="hudbtn" class="row"><button id="bPause">Pause</button><button id="bGear" aria-label="Settings" aria-expanded="false" aria-controls="hudmenu">⚙</button>
    <div id="hudmenu" hidden><div class="row"><button class="zb" id="bZoomOut" aria-label="Zoom out">−</button><button class="zb" id="bZoomIn" aria-label="Zoom in">+</button></div><button id="bFs" aria-pressed="false">Fullscreen</button><button id="bDps" aria-pressed="false">DPS off</button><button id="bMute" aria-pressed="false">Sound on</button><button id="bMusic" aria-pressed="false">Music on</button><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div></div>
   <section class="ov on" id="menu"><div class="mm">
@@ -277,7 +281,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
     <p class="mstat" role="status"><span class="coins" id="mCoins"></span><span id="mBest"></span></p>
     <p class="upd" id="upd" role="status" hidden><span id="updTxt"></span><button class="go" id="bUpd">Restart to update</button></p>
     <div class="mmid">
-      <div class="mbtns"><button class="go mbtn" id="bStart">Start</button><button class="mbtn" id="bUpg">Upgrades</button><button class="mbtn" id="bSkins">Skins</button><button class="mbtn" id="bSet">Settings</button></div>
+      <div class="mbtns"><button class="go mbtn" id="bStart">Start</button><button class="mbtn" id="bUpg">Upgrades</button><button class="mbtn" id="bSkins">Skins</button></div>
       <button class="skinbox" id="bSkinBox"></button>
     </div>
     <p class="mfoot"><button class="linkbtn" id="bHow" aria-expanded="false" aria-controls="howTxt">How to play</button><button class="linkbtn" id="bExp">Export save</button><button class="linkbtn" id="bImp">Import save</button><button class="linkbtn" id="bInstall" hidden>Install app</button><button class="linkbtn" id="bDl" hidden>Download game</button><input type="file" id="fImp" accept=".json,application/json" hidden><span id="howTxt" hidden>WASD or arrow keys to move. On touch screens, drag anywhere. P or Esc pauses, M mutes, N turns the music off.</span><small class="credit">Music: "Rynos Theme" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <span id="gVer"></span></small></p>
@@ -309,13 +313,6 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
     <h2 id="lvH"></h2><p class="sub">Pick one upgrade. Keys 1 to 4 also work.</p>
     <div class="cards" id="cards"></div><div class="row"><button id="bReroll"></button></div>
   </div></section>
-  <section class="ov" id="sets"><div class="wrap">
-    <div class="ppanel"><h2>Settings</h2>
-     <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
-     <div class="row pvol"><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div>
-     <div class="row pori" role="group" aria-label="Screen orientation"><span>Screen</span><button data-ori="landscape" aria-pressed="false">Landscape</button><button data-ori="portrait" aria-pressed="false">Portrait</button></div><p class="onote" hidden></p>
-     <div class="pact"><button class="go" id="bSetBack">Back</button></div></div>
-  </div></section>
   <section class="ov" id="pause"><div class="wrap">
     <div class="ppanel"><h2>Paused</h2><p class="phint">Press Esc or P to resume</p>
      <p class="dbgnote" id="pDbg" hidden>Debug run: progress and gold are not saved</p>
@@ -324,7 +321,6 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
      <details class="pfold"><summary><h3>Weapon upgrades</h3></summary><div class="wups" id="pWup"></div></details>
      <div class="row pset"><button data-proxy="bMute"></button><button data-proxy="bMusic"></button><button data-proxy="bDps"></button><button data-proxy="bFs"></button></div>
      <div class="row pvol"><label class="vol">Sound<input type="range" min="0" max="100" step="5" data-vol="sfxv"></label><label class="vol">Music<input type="range" min="0" max="100" step="5" data-vol="musv"></label></div>
-     <div class="row pori" role="group" aria-label="Screen orientation"><span>Screen</span><button data-ori="landscape" aria-pressed="false">Landscape</button><button data-ori="portrait" aria-pressed="false">Portrait</button></div><p class="onote" hidden></p>
      <div class="pact"><button class="go" id="bResume">Resume</button><button class="quiet" id="bQuit">End run</button></div></div>
   </div></section>
   <section class="ov" id="over"><div class="wrap">
@@ -341,7 +337,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 <script>
 // GAME VERSION: raise by 1 for every release pushed to GitHub, and set the same number in version.json there.
 // The Android app compares the two to decide whether to download the new index.html.
-const GAME_VER=4;
+const GAME_VER=2;
 document.getElementById('gVer').textContent='v'+GAME_VER;
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -1048,7 +1044,7 @@ function menu(){musStop();state='menu';R=null;renderMenu();show('#menu');$('#bSt
 const reqFs=()=>{const el=document.documentElement;if(!document.fullscreenElement&&el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>el.requestFullscreen().catch(()=>{}))};
 const syncFs=()=>{const b=$('#bFs');if(!b)return;const on=!!document.fullscreenElement;b.textContent=on?'Exit full':'Fullscreen';b.setAttribute('aria-pressed',String(on));resize()};
 document.addEventListener('fullscreenchange',syncFs);
-function start(){reqFs();applyOri(false);newRun();state='play';show(null);musStart()}
+function start(){reqFs();if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});newRun();state='play';show(null);musStart()}
 const buildChips=()=>{const chip=(k,name,l,mx,col)=>`<span class="chip"><span style="color:${col}">${svg(k)}</span>${name} ${l>=mx?'(max)':l}</span>`;
  return Object.entries(R.w).map(([k,l])=>chip(k,WP[k].name,l,WMAX,WP[k].col)).concat(Object.entries(R.p).map(([k,l])=>chip(k,PS[k].name,l,pmax(k),'#d9a441'))).join('')};
 // weapons ranked by run damage: #1 first, with its share of all weapon damage
@@ -1065,7 +1061,7 @@ function pause(){if(state!=='play')return;state='pause';
  $('#pStat').innerHTML=[[`${hp} / ${mx}<i><b style="display:block;width:${hp/mx*100}%"></b></i>`,'Health'],[fmt(R.t)+(R.endless?'':' <small>/ 10:00</small>'),R.endless?'Endless':'Time'],[R.lvl,'Level'],[Math.floor(R.coins),'Gold'],[R.kills,'Slain']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#pWl').innerHTML=Object.entries(R.w).map(([k,l])=>bchip(k,WP[k].name,l,WMAX,WP[k].col)).join('');
  $('#pPl').innerHTML=Object.entries(R.p).map(([k,l])=>bchip(k,PS[k].name,l,pmax(k),'#d9a441')).join('')||'<span class="sub">None yet</span>';
- $('#pWup').innerHTML=wupHTML();$('#pDbg').hidden=!DEBUG;syncProxies();oriNote('');setOri();
+ $('#pWup').innerHTML=wupHTML();$('#pDbg').hidden=!DEBUG;syncProxies();
  const q=$('#bQuit');q.classList.remove('armed');q.textContent=R.endless?'Claim victory':'End run';
  show('#pause');$('#bResume').focus();musVol()}
 function resume(){state='play';show(null);hold=HOLD;musVol()}
@@ -1118,7 +1114,7 @@ const setDevBtn=()=>{const b=$('#bDev');b.textContent=DEBUG?'Debug: ON (not save
 // turning debug off restores the real progress exactly; only sound, music, DPS and zoom settings changed meanwhile are kept
 function setDev(on){if(on===DEBUG)return;DEBUG=on;
  if(on){realSave=JSON.parse(JSON.stringify(save));save=unlockAll(save)}
- else if(realSave){save={...realSave,mute:save.mute,nomus:save.nomus,sfxv:save.sfxv,musv:save.musv,dps:save.dps,zoom:save.zoom,ori:save.ori};realSave=null}
+ else if(realSave){save={...realSave,mute:save.mute,nomus:save.nomus,sfxv:save.sfxv,musv:save.musv,dps:save.dps,zoom:save.zoom};realSave=null}
  setDevBtn();renderMenu()}
 // save export / import: export downloads the real progress as JSON (never the debug unlock-all copy);
 // import checks the file, asks before overwriting, writes it to localStorage and reloads so the normal load and migration code runs on it
@@ -2282,29 +2278,11 @@ cv.addEventListener('pointerdown',e=>{if(state!=='play')return;ptr.set(e.pointer
 cv.addEventListener('wheel',e=>{if(state!=='play')return;e.preventDefault();setZoom(Z*(e.deltaY<0?1.1:1/1.1))},{passive:false});
 cv.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&ptr.size>=2){const[a,b]=[...ptr.values()];setZoom(pinch.z*(Math.hypot(a.x-b.x,a.y-b.y)||1)/pinch.d);return}if(!joy.on||e.pointerId!==joy.id)return;const r=cv.getBoundingClientRect();let dx=(e.clientX-r.left-joy.x0)/50,dy=(e.clientY-r.top-joy.y0)/50;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}joy.dx=dx;joy.dy=dy});
 const joyEnd=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(e.pointerId===joy.id)joy.on=0};cv.addEventListener('pointerup',joyEnd);cv.addEventListener('pointercancel',joyEnd);
-// SCREEN ORIENTATION (Settings and pause screen): save.ori = 'landscape' (default, as before) or 'portrait'.
-// Locks the screen where the browser allows it: Android Chrome in fullscreen or as the installed app. iPhones and
-// normal browser tabs don't allow locking; there picking an option shows a note to turn the phone.
-const oriOf=()=>save.ori==='portrait'?'portrait':'landscape';
-const setOri=()=>{const o=oriOf();document.documentElement.dataset.ori=o;
- document.querySelectorAll('[data-ori]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ori===o)))};
-const oriNote=t=>document.querySelectorAll('.onote').forEach(p=>{p.textContent=t;p.hidden=!t});
-const touchDev=matchMedia('(pointer:coarse)').matches;
-async function applyOri(tell){const o=oriOf();
- try{if(!(screen.orientation&&screen.orientation.lock))throw 0;
-  try{await screen.orientation.lock(o)}catch(e){if(!tell||!touchDev)throw e;reqFs();await new Promise(r=>setTimeout(r,300));await screen.orientation.lock(o)}// locking usually needs fullscreen
-  oriNote('')}
- catch(e){if(tell&&touchDev)oriNote(`This device doesn't let the game turn the screen. Turn your phone to ${o}; to keep it there, use your phone's rotation lock.`)}}
-document.querySelectorAll('[data-ori]').forEach(b=>b.onclick=()=>{save.ori=b.dataset.ori;store();setOri();applyOri(true)});
-// main menu Settings screen: the same quick settings as the pause screen
-const openSets=()=>{oriNote('');syncProxies();setVols();setOri();show('#sets');$('#bSetBack').focus()};
-$('#bSetBack').onclick=()=>{show('#menu');$('#bSet').focus()};
 const menuClick=e=>{const b=e.target.closest('button');if(!b)return;const ov=b.closest('.ov');// read before renderMenu replaces b
  if(b.id==='bStart'){show('#wpick');($(`[data-go="${save.start}"]`)||$('#wpk .card')).focus();return}
  if(b.dataset.go){save.start=b.dataset.go;store();sfx('lvl');start();return}
  if(b.getAttribute('role')==='tab'){upTab=b.id;setTabs();ov.scrollTop=0;b.focus();return}
  if(b.dataset.toupg){upTab='tW';setTabs();show('#upg');$('#tW').focus();return}
- if(b.id==='bSet'){openSets();return}
  if(b.id==='bHow'){const t=$('#howTxt'),open=t.hidden;t.hidden=!open;b.setAttribute('aria-expanded',String(open));return}
  if(b.id==='bUpg'||b.id==='bSkins'||b.id==='bSkinBox'){const p=b.id==='bUpg'?'#upg':'#skins';show(p);$(p+' .back').focus();return}
  if(b.id==='caseClose'){$('#case').classList.remove('on');resetMsg=$('#caseRes').textContent+' Equip it from the Skins menu.';renderMenu();$('[data-reset]').focus();return}// name shown under the button only after the reel, so it isn't spoiled behind the case
@@ -2339,7 +2317,7 @@ document.querySelectorAll('[data-proxy]').forEach(b=>b.onclick=()=>{$('#'+b.data
 $('#bAgain').onclick=()=>{sfx('lvl');start()};// same starting weapon as this run
 $('#bChest').onclick=spinChest;
 $('#bMenu').onclick=menu;// Finish / Return to menu
-setMute();setMusic();setVols();setOri();renderMenu();requestAnimationFrame(loop);
+setMute();setMusic();setVols();renderMenu();requestAnimationFrame(loop);
 }
 </script>
 </body></html>
