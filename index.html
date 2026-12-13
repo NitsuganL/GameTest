@@ -190,7 +190,8 @@ button.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}button.locked 
 #wpick .card.locked{opacity:.55;filter:grayscale(.5);cursor:default}
 #wpick .card .last{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:0 7px;border-radius:999px;background:#d9a441;color:#1a0f04;font:700 10px/1.6 "Alegreya Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;text-shadow:none;white-space:nowrap}/* same as the Skins "Equipped" tag */
 #wpick .card .linkbtn{align-self:flex-start;margin-top:auto;padding:2px 0}
-#lvl .wrap,#pause .wrap,#over .wrap,#wpick .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center}
+#lvl .wrap,.vcp{max-width:560px}.vcp p{margin:10px 0}.vca{justify-content:center;gap:12px;margin-top:16px}.vca button{min-height:52px;font-size:18px;padding:8px 24px}
+#pause .wrap,#over .wrap,#wpick .wrap,#vchoice .wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center}
 #lvl h2,#lvl>.wrap>.sub{text-align:center;max-width:none}
 #lvl,#pause,#over{background:rgba(6,9,22,.93)}
 .card{position:relative}
@@ -371,6 +372,12 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
      <label class="pbg"><input type="checkbox" id="cBg">Keep playing when the game loses focus</label>
      <div class="pact"><button class="go" id="bResume">Resume</button><button class="quiet" id="bQuit">End run</button></div></div>
   </div></section>
+  <section class="ov" id="vchoice" role="dialog" aria-modal="true" aria-labelledby="vcT"><div class="wrap">
+    <div class="ppanel vcp"><h2 id="vcT">Ten minutes survived</h2>
+     <p class="sub">You slew the Beast King and held the dead lands for the full ten minutes.</p>
+     <p>Claim your victory now and spin the treasure chest, or keep fighting in Endless mode, where a boss comes every 90 seconds. You can still claim victory later from the pause menu.</p>
+     <div class="row vca"><button class="go" id="bClaim">Claim victory · spin the chest</button><button id="bEndless">Keep fighting</button></div></div>
+  </div></section>
   <section class="ov" id="over"><div class="wrap">
     <h2 id="oT"></h2><p class="sub" id="oS"></p><div class="stats" id="oStats"></div><p id="oBuild"></p>
     <div class="chest" id="chest" hidden>
@@ -389,7 +396,7 @@ button.quiet.armed{opacity:1;color:#fff0e8;background:linear-gradient(#8a2a24,#5
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=5;const GAME_LABEL='0.4.6';
+const GAME_VER=6;const GAME_LABEL='0.5.14';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -459,7 +466,7 @@ const WP={
   d:['Dark lightning strikes and jumps across 3 enemies, briefly stunning each','Jumps across 4 enemies','+35% damage','Jumps across 6 enemies, faster','+25% damage, faster','Jumps across 8 enemies, +20% damage'],
   n:[3,4,4,6,6,8],dmg:[15,15,20,20,26,32],cd:[1.6,1.5,1.5,1.3,1.1,1]},
  aura:{name:'Aura of Despair',col:'#e0202e',price:200,
-  d:['A black aura of despair around you hurts and slows enemies','Wider aura','+25% damage','Wider aura, +20% damage','Wider aura','Wider aura, +20% damage'],
+  d:['A black aura of despair around you hurts and slows enemies. Its damage builds up on each enemy it keeps hitting, up to 4x','Wider aura','+25% damage','Wider aura, +20% damage','Wider aura','Wider aura, +20% damage'],
   R:[70,80,80,95,110,125],dmg:[6,6,8,10,10,12]},
  meteor:{name:'Meteor',col:'#ff7a3a',price:250,
   d:['Calls a meteor down on a nearby enemy; the crater burns for 2.5 seconds','+33% damage','+1 meteor','+25% area','Faster cooldown','+1 meteor, +35% damage'],
@@ -474,7 +481,7 @@ const WP={
   d:['Fires one holy beam at the nearest enemy that burns through every enemy in a straight line','+30% damage, wider beam','Much wider beam','Wider beam, fired faster','+30% damage, much wider beam','+35% damage, a huge beam that reaches much farther'],
   dmg:[14,18,18,18,24,32],R:[8,10,14,17,22,28],len:[520,520,520,520,560,820],cd:[2,2,2,1.6,1.6,1.5]},
  smite:{name:'Smite',col:'#fff1a8',price:250,
-  d:['A pillar of holy light smites the toughest nearby enemy; every strike keeps its own cooldown','+1 smite','+35% damage','+1 smite, faster','+25% damage','+1 smite, +30% damage, faster'],
+  d:['A pillar of holy light smites the toughest nearby enemy; strikes land one after another in a steady sequence','+1 smite','+35% damage','+1 smite, faster','+25% damage','+1 smite, +30% damage, faster'],
   n:[1,2,2,3,3,4],dmg:[26,26,35,35,44,57],cd:[2.2,2.2,2.2,1.9,1.9,1.6]},// single target: no R, so no area bonus either
  ice:{name:'Ice explosion',col:'#8fd8ff',price:250,
   d:['Summons a frost circle under enemies that slows and chills them; then an ice spike erupts from its centre and explodes','+30% damage','+1 frost circle','Wider circle, faster cooldown','+35% damage, faster cooldown','+1 frost circle, +25% damage, wider circle'],
@@ -709,7 +716,7 @@ const MUS_SRC='data:audio/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQ
 let musBuf=null,musOff=0,musWait=null,musSrc=null,musG=null;
 // volume sliders (gear menu and pause screen): save.sfxv / save.musv from 0 to 1, default 1 = the levels the sounds were balanced at
 const vset=k=>save[k]==null?1:save[k];
-function musVol(){if(musG)musG.gain.setTargetAtTime(save.mute||save.nomus?0:MUS_VOL*vset('musv')*(state==='pause'?.35:1),ac.currentTime,.12)}
+function musVol(){if(musG)musG.gain.setTargetAtTime(save.mute||save.nomus?0:MUS_VOL*vset('musv')*(state==='pause'||state==='ask'?.35:1),ac.currentTime,.12)}
 async function musStart(){if(musSrc||!MUS_SRC.startsWith('data:'))return;
  try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume();
   if(!musBuf){musWait=musWait||ac.decodeAudioData(Uint8Array.from(atob(MUS_SRC.split(',')[1]),c=>c.charCodeAt(0)).buffer).then(b=>{
@@ -729,10 +736,11 @@ const joy={on:0,x0:0,y0:0,dx:0,dy:0,id:null};
 function calc(){const p=k=>R.p[k]||0;
  S={spd:170*(1+.05*U('spd'))*(1+.08*p('speed')),cdm:Math.pow(.93,p('haste'))*Math.pow(.92,p('cooldown'))*Math.pow(.96,U('cdr')),maxhp:(100+20*p('health'))*(1+.1*U('hp'))+2*(R.lvl-1),regen:.4*p('regen'),
   dmg:(1+.06*U('dmg'))*(1+.12*p('power')),area:(1+.1*p('reach'))*(1+.06*U('area')),magnet:60*(1+.35*p('magnet')),xpm:(1+.1*p('wisdom'))*(1+.05*U('xpg')),pspd:(1+.15*p('projectile'))*(1+.08*U('pspd')),extra:p('multi'),spin:(1+.12*p('projectile'))*(1+.06*U('pspd')),armor:U('armor'),dr:(1-.06*p('ward'))*(1-.04*U('armor')),coinm:1+.2*U('greed')};
- const b=BOOSTS[R.boost];if(b&&b[2])S[b[2]]*=b[3]}
+ const b=BOOSTS[R.boost];if(b&&b[2])S[b[2]]*=b[3];
+ const u=R.pu||{};if(u.frenzy>0)S.cdm*=.5;if(u.haste>0)S.spd*=1.4;if(u.gold>0)S.coinm*=2}// timed power-up drops
 function newRun(){
  R={t:0,lvl:1,xp:0,kills:0,coins:0,cb:0,dsum:{},w:{[save.start]:save.boost==='wpn'?2:1},p:{},boost:save.boost,wp:JSON.parse(JSON.stringify(WP)),// per-run weapon stats, raised by bonus picks
-  x:0,y:0,hp:0,inv:0,face:1,moving:0,en:[],mis:[],met:[],pick:[],fx:[],bolts:[],swords:[],heads:[],beams:[],ice:[],holes:[],reaps:[],cleaves:[],rends:[],smites:[],smt:[],db:[],shots:[],nn:0,
+  x:0,y:0,hp:0,inv:0,face:1,moving:0,pu:{},en:[],mis:[],met:[],pick:[],fx:[],bolts:[],swords:[],heads:[],beams:[],ice:[],holes:[],reaps:[],cleaves:[],rends:[],smites:[],smq:0,db:[],shots:[],nn:0,
   acc:0,bossAt:[120,240,360,480],jug:0,rerolls:U('luck'),revived:0,blade:0,auraT:0,cds:{},queue:0,shake:0,toast:null};
  calc();R.hp=S.maxhp;
  if(R.boost){delete save.boost;store();toast('Boost: '+BOOSTS[R.boost][0])}// a boost is spent by the run it starts
@@ -784,16 +792,61 @@ const ICE_T=2.5,ICE_S=.55,ICE_H=82;// Ice explosion: chill time, then spike rise
 const HOLE_T=.8;// Black hole: pull time before it explodes (short: the pull is a hard freeze)
 const ICE_XT=[[0,13,1,0],[-17,8,.62,.12],[17,8,.68,.08],[-29,6,.38,.28],[29,6,.42,.22]];// crystals: x offset, half width, height share, rise delay
 const COIN_RATE=1;// max gold per second from normal kills (bosses exempt): kill rate explodes late, so without this gold snowballs
+// POWER-UP DROPS (dev 0.5.2, owner's name for rare one-time drops like the Soul magnet). Each has a 0.075% chance per ordinary kill (0.3% before dev 0.5.11, 0.15% before 0.5.13).
+// t: seconds a timed one lasts (R.pu[k] counts down; calc() applies frenzy/haste/gold, hurt() checks shield); no t: instant effect
+const PU={frenzy:{name:'Frenzy',col:'#ff7a2a',t:8,txt:'weapons fire twice as fast'},freeze:{name:'Freeze',col:'#8fe6ff',txt:'monsters frozen'},
+ bomb:{name:'Soul bomb',col:'#b45cff',txt:'every monster on screen is hit'},shield:{name:'Shield',col:'#e6e0d8',t:5,txt:'no damage taken'},
+ gold:{name:'Gold rush',col:'#f0c050',t:15,txt:'double gold'},haste:{name:'Haste',col:'#7be37b',t:10,txt:'+40% move speed'}};
+const PUK=Object.keys(PU),PU_P=.00075,MAG_P=.00075;// owner nerfed these twice: .003 each until dev 0.5.11, .0015 until 0.5.13
+// owner's request (dev 0.5.6): a Soul magnet or power-up is rarer while the same kind already lies on the ground: each uncollected copy cuts the chance to 1/4
+function puDrop(k,x,y){const n=R.pick.reduce((a,p)=>a+(p.k===k),0);if(!n||Math.random()<.25**n)drop(k,x,y,1)}
+function puGet(k){const u=PU[k],rr=Math.hypot(W,H)*.6/Z;toast(u.name+': '+u.txt);sfx('lvl',200);
+ if(k==='freeze'){for(const e of R.en)if(!e.dead&&Math.hypot(e.x-R.x,e.y-R.y)<rr)e.stun=Math.max(e.stun||0,EN[e.type].boss?2:4);// bosses: 2 s
+  R.fx.push({k:'ring',x:R.x,y:R.y,max:rr*.7,life:.5,L:.5,col:u.col})}
+ else if(k==='bomb'){const s0=SRC;SRC='bomb';// normal monsters take 60% of their max health + 100, bosses 8%; upgrades don't change it
+  for(const e of R.en)if(!e.dead&&Math.hypot(e.x-R.x,e.y-R.y)<rr)dmg(e,(EN[e.type].boss?e.max*.08:e.max*.6+100)/S.dmg,1);SRC=s0;
+  R.shake=Math.max(R.shake,.4);R.fx.push({k:'ring',x:R.x,y:R.y,max:rr*.8,life:.5,L:.5,col:u.col})}
+ else{R.pu[k]=u.t;calc()}}
+// power-up picture, used on the ground and in the timer pills: a dark disc with a coloured rim and the power-up's sign (s: scale)
+// health potion drop (remodeled in dev 0.5.14): a round-bottomed glass flask with a cork, red liquid with a shine and rising bubbles,
+// and a faint red glow so it stands out from the ground
+function drawPotion(x,y){const t=RM?0:R.t;g.save();g.translate(x,y);
+ if(!GFX_LOW){const gl=g.createRadialGradient(0,1,1,0,1,15);gl.addColorStop(0,'rgba(255,60,80,.35)');gl.addColorStop(1,'rgba(255,60,80,0)');g.fillStyle=gl;g.beginPath();g.arc(0,1,15,0,7);g.fill()}
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(0,9,6.5,1.8,0,0,7);g.fill();// shadow
+ g.fillStyle=OUT;g.beginPath();g.arc(0,2.5,7.6,0,7);g.fill();g.fillRect(-3.2,-9.5,6.4,8);// outline: bowl and neck
+ g.fillStyle='rgba(200,225,240,.28)';g.beginPath();g.arc(0,2.5,6.2,0,7);g.fill();g.fillRect(-2,-7.5,4,6);// glass
+ g.save();g.beginPath();g.arc(0,2.5,6.2,0,7);g.clip();const lq=g.createLinearGradient(0,-1,0,9);lq.addColorStop(0,'#ff4a5e');lq.addColorStop(1,'#9c1226');g.fillStyle=lq;
+  const lv=-.8+Math.sin(t*2.4)*.35;g.beginPath();g.moveTo(-7,lv);for(let i=0;i<=14;i++){const xx=-7+i;g.lineTo(xx,lv+Math.sin(xx*.9+t*4)*.35)}g.lineTo(7,9);g.lineTo(-7,9);g.closePath();g.fill();// liquid with a gentle wave
+  g.fillStyle='rgba(255,210,215,.8)';for(let i=0;i<3;i++){const q=(t*.6+i/3)%1;g.globalAlpha=1-q;g.beginPath();g.arc(-2+i*2,6.5-q*7,.55+i*.15,0,7);g.fill()}g.globalAlpha=1;g.restore();// bubbles
+ g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(-3,.3,.9,2.2,.5,0,7);g.fill();// glass shine
+ g.fillStyle='#a8743e';g.fillRect(-2.4,-11.5,4.8,3.4);g.fillStyle='#c99456';g.fillRect(-2.4,-11.5,4.8,1.1);g.strokeStyle=OUT;g.lineWidth=1;g.strokeRect(-2.4,-11.5,4.8,3.4);// cork
+ g.restore()}
+function drawPU(k,x,y,s=1){const c=k==='magnet'?'#e0404e':PU[k].col,pl=RM?0:Math.sin(R.t*5)*.5+.5;g.save();g.translate(x,y);g.scale(s,s);
+ if(!GFX_LOW&&s>=1){g.shadowColor=c;g.shadowBlur=8+pl*6}g.fillStyle='#120a0e';g.beginPath();g.arc(0,0,10,0,7);g.fill();g.shadowBlur=0;
+ g.lineWidth=2;g.strokeStyle=c;g.stroke();g.fillStyle=c;g.strokeStyle=c;g.lineCap='round';g.lineJoin='round';
+ if(k==='frenzy'){g.beginPath();g.moveTo(1.5,-7);g.lineTo(-4.5,1);g.lineTo(-.5,1);g.lineTo(-2,7);g.lineTo(4.5,-1.5);g.lineTo(.5,-1.5);g.closePath();g.fill()}
+ else if(k==='freeze'){g.lineWidth=1.6;g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3-Math.PI/2,ca=Math.cos(a),sa=Math.sin(a);g.moveTo(0,0);g.lineTo(ca*7,sa*7);// six arms, each with a small V near its tip
+   for(const d of[-.7,.7]){const b=a+d;g.moveTo(ca*4,sa*4);g.lineTo(ca*4+Math.cos(b)*2.6,sa*4+Math.sin(b)*2.6)}}g.stroke()}
+ else if(k==='bomb'){g.beginPath();g.arc(-.5,1.5,5,0,7);g.fill();g.lineWidth=1.4;g.strokeStyle='#e6d0ff';g.beginPath();g.moveTo(2.5,-2.5);g.quadraticCurveTo(4.5,-6,2.5,-7.5);g.stroke();
+   g.fillStyle='#fff2b0';g.beginPath();g.arc(2.5,-7.5,1.1+pl*.6,0,7);g.fill();g.fillStyle='#120a0e';g.fillRect(-2.6,.6,1.4,1.4);g.fillRect(.2,.6,1.4,1.4)}
+ else if(k==='shield'){g.beginPath();g.moveTo(0,-7);g.lineTo(5.5,-4.5);g.quadraticCurveTo(5.5,3,0,7.5);g.quadraticCurveTo(-5.5,3,-5.5,-4.5);g.closePath();g.fill();
+   g.lineWidth=1.3;g.strokeStyle='#d9a441';g.stroke();g.fillStyle='#9aa6b8';g.beginPath();g.moveTo(0,-4.6);g.lineTo(3.6,-2.9);g.quadraticCurveTo(3.6,2,0,5);g.closePath();g.fill()}// plain shield, shaded right half
+ else if(k==='gold'){for(const[ox,oy]of[[-2.2,2.2],[2.2,-1.6]]){g.fillStyle='#8a5a12';g.beginPath();g.arc(ox,oy,4.4,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(ox,oy,3.3,0,7);g.fill()}
+   g.fillStyle='#120a0e';g.font='700 5px sans-serif';g.textAlign='center';g.fillText('2x',2.2,0)}
+ else if(k==='magnet'){g.lineWidth=3.6;g.lineCap='butt';g.beginPath();g.arc(0,-.5,4.2,Math.PI,0);g.lineTo(4.2,3);g.moveTo(-4.2,-.5);g.lineTo(-4.2,3);g.stroke();// red horseshoe, silver tips
+   g.fillStyle='#e6e0d8';g.fillRect(-6,3,3.6,3);g.fillRect(2.4,3,3.6,3)}
+ else if(k==='haste'){g.lineWidth=2.2;g.beginPath();g.moveTo(-5,-5);g.lineTo(0,0);g.lineTo(-5,5);g.moveTo(.5,-5);g.lineTo(5.5,0);g.lineTo(.5,5);g.stroke()}
+ g.restore()}
 function kill(e){e.dead=1;R.kills++;const d=EN[e.type];drop('xp',e.x,e.y,d.xp);
  if(e.mark){const m=e.mark;e.mark=null;R.fx.push({k:'ring',x:e.x,y:e.y,max:m.r,life:.35,L:.35,col:'#8fe36b'});// death mark explosion
   const s0=SRC;SRC='mark';for(const o of R.en)if(!o.dead&&Math.hypot(o.x-e.x,o.y-e.y)<m.r+o.r)dmg(o,m.boom);SRC=s0}
  if(d.boss){for(let i=0;i<10;i++)drop('coin',e.x+(Math.random()-.5)*90,e.y+(Math.random()-.5)*90,e.type==='jug'?6:3);drop('hp',e.x,e.y+30,1);drop('chest',e.x,e.y-30,1);R.shake=.5;toast(d.boss+' destroyed');
   if(e.type==='jug'&&!R.endless&&R.t<600){R.endless=1;R.eb=Math.max(600,R.t+90);toast('Beast King slain! Endless mode: the run goes on past 10:00')}}
- else{if(R.cb>=1&&Math.random()<(e.type==='tank'?.25:.07)){R.cb--;drop('coin',e.x+8,e.y,1)}const r=Math.random();if(r<.002)drop('hp',e.x,e.y,1);else if(r<.005)drop('magnet',e.x,e.y,1)}
+ else{if(R.cb>=1&&Math.random()<(e.type==='tank'?.25:.07)){R.cb--;drop('coin',e.x+8,e.y,1)}const r=Math.random();if(r<.002)drop('hp',e.x,e.y,1);else if(r<.002+MAG_P)puDrop('magnet',e.x,e.y);else if(r<.002+MAG_P+PU_P*PUK.length)puDrop(PUK[(r-.002-MAG_P)/PU_P|0],e.x,e.y)}
  for(let i=0;i<(d.boss?30:5)&&R.fx.length<FXMAX;i++){const a=Math.random()*7,s=60+Math.random()*160;R.fx.push({k:'sp',x:e.x,y:e.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.35,L:.35,col:COL[e.type]})}
  sfx('boom');
 }
-function hurt(d){R.hp-=Math.max(1,d*S.dr-S.armor);R.shake=.2;sfx('hurt');// % reduction (wards) first, then flat armor
+function hurt(d){if(R.pu.shield>0)return;R.hp-=Math.max(1,d*S.dr-S.armor);R.shake=.2;sfx('hurt');// % reduction (wards) first, then flat armor
  if(R.hp>0)return;
  if(U('revive')&&!R.revived){R.revived=1;R.hp=S.maxhp*.5;R.inv=2;
   for(const e of R.en)if(!EN[e.type].boss&&Math.hypot(e.x-R.x,e.y-R.y)<280)kill(e);
@@ -815,14 +868,18 @@ function weapons(dt){
     R.heads.push({x:R.x,y:R.y-6,a,sp:240*S.pspd*(w.spd||1),life:4.5,tg,dmg:w.dmg[l],dot:w.dot[l],boom:w.boom[l],r:w.R[l]*S.area})}
    sfx('atk')}
   else if(k==='aura'){R.auraT-=dt;const RR=w.R[l]*S.area,tick=R.auraT<=0;if(tick)R.auraT=.4;
-   let hit=0;for(const e of R.en)if(Math.hypot(e.x-R.x,e.y-R.y)<RR+e.r){e.slow=.2;if(tick){dmg(e,w.dmg[l]);hit=1}}if(hit)sfx('atk',250)}
-  else if(k==='smite'){// every strike keeps its own cooldown (R.smt), so strikes land one after another instead of in volleys
-   const sn=w.n[l]+S.extra,cd=w.cd[l]*S.cdm;
-   while(R.smt.length<sn)R.smt.push(cd*R.smt.length/sn);// a newly added strike starts offset from the others
-   for(let i=0;i<sn;i++){if((R.smt[i]-=dt)>0)continue;
+   // build-up (dev 0.5.1, owner's request): every aura tick on the same enemy adds +15% of the base damage, capped at 4x base;
+   // the count (e.auraN) stays on the enemy until it dies, even if it leaves the aura and comes back
+   let hit=0;for(const e of R.en)if(Math.hypot(e.x-R.x,e.y-R.y)<RR+e.r){e.slow=.2;if(tick){const n=e.auraN||0;dmg(e,w.dmg[l]*(1+Math.min(n*.15,3)));e.auraN=n+1;hit=1}}if(hit)sfx('atk',250)}
+  else if(k==='smite'){// strikes fire one at a time in a steady sequence (owner's request, dev 0.5.4): one shared timer (R.smq) lets a strike
+   // land every cooldown / strikes seconds, so the count per cooldown is unchanged. With nobody in range it waits and then picks the
+   // sequence up again (before, every strike's own timer ran out while waiting and they all fired together)
+   const sn=w.n[l]+S.extra,cd=w.cd[l]*S.cdm;R.smq=(R.smq||0)-dt;
+   for(let f=0;R.smq<=0&&f<sn;f++){
     let tg=null;for(const e of R.en)if(!e.dead&&(!tg||e.hp>tg.hp)&&Math.hypot(e.x-R.x,e.y-R.y)<420)tg=e;// toughest enemy in range, so big hits aren't wasted on near-dead trash
-    if(!tg){R.smt[i]=.1;continue}// nobody in range: check again shortly
-    R.smt[i]=cd;dmg(tg,w.dmg[l]);R.smites.push({x:tg.x,y:tg.y,r:Math.max(14,tg.r*1.4),life:.25,L:.25});sfx('smite')}}
+    if(!tg){R.smq=.1;break}// nobody in range: check again shortly
+    R.smq+=cd/sn;dmg(tg,w.dmg[l]);R.smites.push({x:tg.x,y:tg.y,r:Math.max(14,tg.r*1.4),life:.25,L:.25});sfx('smite')}
+   if(R.smq<=0)R.smq=.01}// after a long frame, don't bank more strikes
   else if(k==='reap'){// scythe sweep toward the nearest enemy; heals 1 HP per enemy cut, capped per swing; level 6 spins fully and makes cuts bleed
    for(const s of R.reaps)s.t+=dt;R.reaps=R.reaps.filter(s=>s.t<.42);// visual only: damage lands on the swing's first frame
    for(const e of R.en)if(e.bleed&&!e.dead){const b=e.bleed;b.t-=dt;if((b.k-=dt)<=0){b.k=.5;dmg(e,b.d,1)}if(b.t<=0)e.bleed=null}
@@ -896,6 +953,7 @@ function update(dt){
  if(R.bossAt.length&&R.t>=R.bossAt[0]){R.bossAt.shift();spawn('apc');toast('A troll warlord approaches');sfx('boss')}
  if(!R.jug&&R.t>=540){R.jug=1;spawn('jug');sfx('boss');toast('The Beast King approaches. Slay it before 10:00 to play on endlessly')}
  if(R.t>=600&&!R.endless){end(true);return}
+ if(R.t>=600&&R.endless&&!R.asked){R.asked=1;state='ask';show('#vchoice');musVol();$('#bClaim').focus();return}// owner's request (dev 0.5.3): claim victory or keep going
  if(R.endless&&R.t>=R.eb){const n=R.en2=(R.en2||0)+1,k=n%3===0?'jug':'apc';R.eb=R.t+90;spawn(k);sfx('boss');toast(k==='jug'?'Another Beast King rises':'A troll warlord approaches')}// endless: a boss every 90 s, every third one a Beast King
  const far=Math.hypot(W,H)/Z*.75+100;
  for(const e of R.en){
@@ -994,6 +1052,7 @@ function update(dt){
   if(d<S.magnet||p.mag){p.mag=1;const s=Math.min(d,(300+d*2)*dt);p.x+=dx/d*s;p.y+=dy/d*s}
   if(d<18){p.got=1;if(p.k==='xp')R.xp+=p.v*S.xpm;else if(p.k==='coin')R.coins+=p.v*S.coinm;
     else if(p.k==='magnet'){for(const q of R.pick)if(q.k==='xp'||q.k==='coin'){q.mag=1;if(q.k==='xp')q.vac=1}R.vacT=2.5;toast('Soul magnet')}
+    else if(PU[p.k])puGet(p.k);
     else if(p.k==='chest')R.chest=(R.chest||0)+1;else{const before=R.hp;R.hp=Math.min(S.maxhp,R.hp+30);const gained=Math.round(R.hp-before);if(gained>0&&R.fx.length<FXMAX)R.fx.push({k:'heal',x:R.x+(Math.random()-.5)*12,y:R.y-28,v:gained,life:.85,L:.85})}sfx('pick')}}
  R.pick=R.pick.filter(p=>!p.got);
  while(R.xp>=need(R.lvl)){R.xp-=need(R.lvl);R.lvl++;R.queue++;calc();R.hp+=2}// every level: +2 max HP, and those 2 HP are healed
@@ -1003,6 +1062,7 @@ function update(dt){
  for(const b of R.bolts)b.life-=dt;R.bolts=R.bolts.filter(b=>b.life>0);
  // a soul magnet's gems all land first (2.5 s at most), then the queued level-ups open one after another
  if(R.vacT>0)R.vacT=R.pick.some(p=>p.vac)?R.vacT-dt:0;
+ {let ch=0;for(const k in R.pu)if(R.pu[k]>0&&(R.pu[k]-=dt)<=0){R.pu[k]=0;ch=1}if(ch)calc()}// power-up timers
  if((R.queue>0||R.chest>0)&&state==='play'&&!(R.vacT>0))openLvl();
 }
 
@@ -1147,8 +1207,8 @@ function end(win){
  musStop(1.2);sfx(win?'win':'over');
  const t=R.endless?R.t:Math.min(600,R.t),earned=Math.floor(R.coins)+(win?100:0),chest=t>=300?openChest(win||t>=600):null;// reward is rolled and saved now, so skipping the reveal loses nothing
  const best=save.best>0&&t>save.best;save.coins+=earned;save.best=Math.max(save.best,t);store();
- $('#oT').textContent=R.endless?'Endless run over':win?'The dominion stands':'Your bones scatter';
- $('#oS').textContent=R.endless?`You slew the Beast King and held on for ${fmt(t)}. +100 gold bonus.`+(chest?'':' Survive 5:00 to earn a treasure chest.'):(win?'You held the dead lands for the full ten minutes. +100 gold bonus.':'The horde overran you. Your gold is kept.')+(chest?'':' Survive 5:00 to earn a treasure chest.');
+ $('#oT').textContent=R.claimed?'The dominion stands':R.endless?'Endless run over':win?'The dominion stands':'Your bones scatter';
+ $('#oS').textContent=R.claimed?'You slew the Beast King and held the dead lands for the full ten minutes. +100 gold bonus.':R.endless?`You slew the Beast King and held on for ${fmt(t)}. +100 gold bonus.`+(chest?'':' Survive 5:00 to earn a treasure chest.'):(win?'You held the dead lands for the full ten minutes. +100 gold bonus.':'The horde overran you. Your gold is kept.')+(chest?'':' Survive 5:00 to earn a treasure chest.');
  const ch=$('#chest');ch.hidden=!chest;ch.className='chest';delete ch.dataset.k;spinning=false;
  chestRes=chest?{k:chest.k,full:chest.full,id:chest.id,html:`<small>${chest.tier}</small><b>${chest.t}</b><span>${chest.d}</span>`}:null;$('#chR').innerHTML='';
  $('#bMenu').textContent=win?'Finish':'Return to menu';$('#bMenu').disabled=$('#bAgain').disabled=!!chest;// the chest has to be spun before leaving
@@ -1942,12 +2002,15 @@ function drawWanderer(s,walk){
  for(const k of[-1,1]){g.fillStyle=coatHi;g.beginPath();g.ellipse(k*4.4,-12.6,1.9,1.3,0,0,7);g.fill()}
  g.fillStyle=fur;for(const[x,y,r]of[[-3.2,-14.2,1.5],[-1.6,-15.2,1.6],[0,-15.4,1.6],[1.6,-15.2,1.6],[3.2,-14.2,1.5],[-2.4,-13.4,1.3],[2.4,-13.4,1.3]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}
  g.strokeStyle=silver;g.lineWidth=.45;g.beginPath();g.arc(0,-13.4,.8,-.6,Math.PI+.6,true);g.stroke();
- // head: fair face, golden eyes, a small calm smile
- g.fillStyle=skin;g.beginPath();g.moveTo(-3,-20.6);g.quadraticCurveTo(-3,-17.2,0,-16.3);g.quadraticCurveTo(3,-17.2,3,-20.6);g.quadraticCurveTo(3,-23.8,0,-23.8);g.quadraticCurveTo(-3,-23.8,-3,-20.6);g.fill();
- for(const k of[-1,1]){g.fillStyle='#fff';g.beginPath();g.ellipse(k*1.25,-20.2,.78,.55,0,0,7);g.fill();g.fillStyle=eye;g.beginPath();g.arc(k*1.2,-20.15,.45,0,7);g.fill();
-  g.fillStyle='#3a2606';g.beginPath();g.arc(k*1.2,-20.15,.18,0,7);g.fill();g.fillStyle='#fff';g.fillRect(k*1.2-.32,-20.5,.2,.2);
-  g.strokeStyle='#1d2a3a';g.lineWidth=.3;g.beginPath();g.moveTo(k*2.05,-20.3);g.quadraticCurveTo(k*1.3,-21,k*.45,-20.5);g.stroke()}
- g.strokeStyle='#b0706a';g.lineWidth=.28;g.beginPath();g.moveTo(-.5,-17.6);g.quadraticCurveTo(0,-17.2,.5,-17.6);g.stroke();
+ // head: a smooth porcelain mask covers the whole face (owner's pick, option C, dev 0.5.9): pale blue-white with a soft shade on one side,
+ // narrow golden eye slits that glow faintly, a blue water swirl on the left cheek and a thin closed mouth line
+ g.fillStyle='#e8eef6';g.beginPath();g.moveTo(-3.05,-20.6);g.quadraticCurveTo(-3.05,-17.1,0,-16.1);g.quadraticCurveTo(3.05,-17.1,3.05,-20.6);g.quadraticCurveTo(3.05,-23.9,0,-23.9);g.quadraticCurveTo(-3.05,-23.9,-3.05,-20.6);g.fill();
+ g.fillStyle='#c3cfdf';g.beginPath();g.moveTo(-3.05,-20.6);g.quadraticCurveTo(-3.05,-17.1,0,-16.1);g.quadraticCurveTo(-1.9,-17.6,-2.2,-20.6);g.quadraticCurveTo(-2.2,-23,0,-23.9);g.quadraticCurveTo(-3.05,-23.9,-3.05,-20.6);g.fill();// shaded side
+ g.strokeStyle='#9fb0c6';g.lineWidth=.25;g.beginPath();g.moveTo(-3.05,-20.6);g.quadraticCurveTo(-3.05,-17.1,0,-16.1);g.quadraticCurveTo(3.05,-17.1,3.05,-20.6);g.stroke();// rim along the jaw
+ if(!GFX_LOW&&!RM){g.shadowColor=eye;g.shadowBlur=2}
+ g.fillStyle=eye;for(const k of[-1,1]){g.beginPath();g.moveTo(k*.5,-20.1);g.quadraticCurveTo(k*1.3,-20.85,k*2.2,-20.55);g.quadraticCurveTo(k*1.4,-20,k*.5,-20.1);g.closePath();g.fill()}g.shadowBlur=0;// eye slits
+ g.strokeStyle='#5aa8d8';g.lineWidth=.32;g.lineCap='round';g.beginPath();g.moveTo(1.4,-17.6);g.quadraticCurveTo(2.6,-18,2.5,-19.1);g.quadraticCurveTo(2.3,-19.9,1.6,-19.5);g.quadraticCurveTo(1.2,-19.1,1.7,-18.8);g.stroke();g.lineCap='butt';// cheek swirl
+ g.strokeStyle='#9fb0c6';g.lineWidth=.25;g.beginPath();g.moveTo(-.6,-17.5);g.lineTo(.6,-17.5);g.stroke();// closed mouth line
  // front hair: soft bangs and long face-framing locks over the coat
  g.fillStyle=hair;g.beginPath();g.moveTo(-3.4,-19.6);g.quadraticCurveTo(-3.3,-25,.2,-24.9);g.quadraticCurveTo(3.6,-24.7,3.5,-19.6);g.quadraticCurveTo(2.7,-21.4,1.8,-22.2);g.quadraticCurveTo(1.6,-20.8,.9,-20.6);g.quadraticCurveTo(.4,-22.2,-.4,-22.6);g.quadraticCurveTo(-.9,-21,-1.8,-20.9);g.quadraticCurveTo(-2.2,-22,-2.4,-22.2);g.quadraticCurveTo(-2.9,-21,-3.4,-19.6);g.closePath();g.fill();
  for(const k of[-1,1])poly(hair,k*2.8,-21.6,k*3.7,-21,k*4.2+hs*.6,-8.6,k*3+hs*.6,-9.8);
@@ -2069,14 +2132,36 @@ function world(px,py){
     g.fillStyle='#f0c050';g.beginPath();g.arc(0,0,r-1.6,0,7);g.fill();g.lineWidth=1;g.strokeStyle='#a8741c';g.beginPath();g.arc(0,0,r-3,0,7);g.stroke();
     if(sx>.5){g.fillStyle='#8a5a12';g.beginPath();g.arc(0,-.6,2.1,0,7);g.fill();g.fillRect(-1.3,.6,2.6,1.8);g.fillStyle='#f0c050';g.fillRect(-1.2,-1.2,.9,.9);g.fillRect(.3,-1.2,.9,.9)}
     g.fillStyle='rgba(255,250,220,.9)';g.beginPath();g.ellipse(-2.6,-3,1.4,.8,-.6,0,7);g.fill();g.restore()}
-  else if(p.k==='magnet'){g.lineWidth=8;g.strokeStyle=OUT;g.beginPath();g.arc(p.x,p.y-1,6,Math.PI,0);g.stroke();g.fillStyle=OUT;g.fillRect(p.x-10,p.y-2.5,8,8);g.fillRect(p.x+2,p.y-2.5,8,8);
-    g.lineWidth=5;g.strokeStyle='#c22a3a';g.beginPath();g.arc(p.x,p.y-1,6,Math.PI,0);g.stroke();g.fillStyle='#e6e0d8';g.fillRect(p.x-8.5,p.y-1,5,5);g.fillRect(p.x+3.5,p.y-1,5,5)}
-  else if(p.k==='chest'){g.shadowColor='#d9a441';g.shadowBlur=12+Math.sin(R.t*4)*4;g.fillStyle='#5a3418';g.fillRect(p.x-12,p.y-8,24,16);g.shadowBlur=0;g.lineWidth=2;g.strokeStyle=OUT;g.strokeRect(p.x-12,p.y-8,24,16);g.fillStyle='#7a4a24';g.fillRect(p.x-12,p.y-8,24,6);
-   g.fillStyle='#d9a441';g.fillRect(p.x-12,p.y-3,24,2);g.fillRect(p.x-2,p.y-8,4,16);g.fillRect(p.x-3,p.y-2,6,5)}
-  else{g.fillStyle=OUT;g.fillRect(p.x-3,p.y-12,6,7);g.fillStyle='#b3a493';g.fillRect(p.x-2,p.y-11,4,5);g.fillStyle='#d8344a';g.beginPath();g.arc(p.x,p.y,7,0,7);g.fill();g.lineWidth=1.5;g.strokeStyle=OUT;g.stroke();g.fillStyle='#ffd0d6';g.beginPath();g.arc(p.x-2,p.y-2,2,0,7);g.fill()}}
- if(R.w.aura){const RR=R.wp.aura.R[R.w.aura-1]*S.area;const ag=g.createRadialGradient(R.x,R.y,RR*.2,R.x,R.y,RR);ag.addColorStop(0,'rgba(0,0,0,.15)');ag.addColorStop(.8,'rgba(0,0,0,.42)');ag.addColorStop(1,'rgba(120,0,10,.35)');
-  g.fillStyle=ag;g.beginPath();g.arc(R.x,R.y,RR,0,7);g.fill();
-  g.strokeStyle='rgba(230,20,35,.75)';g.lineWidth=2.5;g.setLineDash([10,8]);g.lineDashOffset=-R.t*30;g.stroke();g.setLineDash([])}
+  else if(PU[p.k]||p.k==='magnet')drawPU(p.k,p.x,p.y-(RM?0:Math.sin(R.t*3+p.x)*1.5));// Soul magnet drawn like the power-up drops (dev 0.5.7)
+  else if(p.k==='chest'){// more visible (dev 0.5.8): golden light beam, pulsing ground glow, 1.5x size; hud() adds an edge arrow when it is off screen
+   const pl=RM?.5:Math.sin(R.t*4)*.5+.5,bm=g.createLinearGradient(0,p.y-170,0,p.y);bm.addColorStop(0,'rgba(255,210,110,0)');bm.addColorStop(1,`rgba(255,210,110,${.28+pl*.17})`);
+   g.fillStyle=bm;g.beginPath();g.moveTo(p.x-10,p.y);g.lineTo(p.x-20,p.y-170);g.lineTo(p.x+20,p.y-170);g.lineTo(p.x+10,p.y);g.closePath();g.fill();
+   const gl=g.createRadialGradient(p.x,p.y+4,2,p.x,p.y+4,34+pl*8);gl.addColorStop(0,'rgba(255,200,90,.55)');gl.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=gl;g.beginPath();g.ellipse(p.x,p.y+4,42+pl*8,18+pl*4,0,0,7);g.fill();
+   g.save();g.translate(p.x,p.y-(RM?0:Math.abs(Math.sin(R.t*3))*3));g.scale(1.5,1.5);
+   g.shadowColor='#ffd27a';g.shadowBlur=GFX_LOW?0:14+pl*8;g.fillStyle='#5a3418';g.fillRect(-12,-8,24,16);g.shadowBlur=0;g.lineWidth=2;g.strokeStyle=OUT;g.strokeRect(-12,-8,24,16);g.fillStyle='#7a4a24';g.fillRect(-12,-8,24,6);
+   g.fillStyle='#d9a441';g.fillRect(-12,-3,24,2);g.fillRect(-2,-8,4,16);g.fillRect(-3,-2,6,5);g.restore();
+   if(!RM)for(let i=0;i<3;i++){const t=(R.t*.8+i/3)%1;g.globalAlpha=1-t;g.fillStyle='#fff2b0';g.fillRect(p.x+Math.sin(i*2.1+R.t)*12-1,p.y-14-t*60,2,2)}g.globalAlpha=1}
+  else drawPotion(p.x,p.y-(RM?0:Math.sin(R.t*3+p.x)*1.5))}
+ if(R.w.aura){// Aura of Despair, remodeled to fit its name (dev 0.5.10): a slowly breathing violet-black fog with a ragged, wavering blood-red edge,
+  // pale soul wisps spiralling inward as hope is drained toward the Dark Lord, and faint tears sinking through the gloom. Same radius as before
+  const RR=R.wp.aura.R[R.w.aura-1]*S.area,t=RM?0:R.t,Rr=RR*(1+Math.sin(t*1.3)*.025),X=R.x,Y=R.y;
+  const ag=g.createRadialGradient(X,Y,RR*.1,X,Y,Rr);ag.addColorStop(0,'rgba(12,4,18,.22)');ag.addColorStop(.65,'rgba(16,6,24,.48)');ag.addColorStop(.92,'rgba(40,4,22,.55)');ag.addColorStop(1,'rgba(90,0,24,.5)');
+  const edge=a=>Rr*(1+.016*Math.sin(a*7+t*.7)+.01*Math.sin(a*13-t*1.2));// ragged rim
+  g.fillStyle=ag;g.beginPath();for(let i=0;i<=56;i++){const a=i/56*Math.PI*2,r=edge(a);i?g.lineTo(X+Math.cos(a)*r,Y+Math.sin(a)*r):g.moveTo(X+r,Y)}g.closePath();g.fill();
+  g.strokeStyle='rgba(190,22,44,.75)';g.lineWidth=2;g.stroke();
+  g.strokeStyle='rgba(150,130,190,.18)';g.lineWidth=1;g.beginPath();g.arc(X,Y,Rr*.82,0,7);g.stroke();// faint inner ring of mist
+  // soul wisps (redrawn in dev 0.5.12, the first ones looked like spoons): each is one smooth smoke streak that follows its own inward
+  // spiral, widest and brightest at the head and tapering to a fine tail, with a soft bright core at the head; they fade at the centre
+  const nw=GFX_LOW?7:14,wp=(i,q)=>{const a=i*2.399+q*1.1,r=Rr*.95*(1-q);return[X+Math.cos(a)*r,Y+Math.sin(a)*r]},NS=8;g.fillStyle='#c9c0e6';
+  for(let i=0;i<nw;i++){const p=(t*.22+i/nw)%1,al=Math.sin(p*Math.PI)*.7,hw=1.3+1.6*(1-p),pts=[];
+   for(let j=0;j<=NS;j++)pts.push(wp(i,Math.max(0,p-j*.02)));
+   const L=[],Rg=[];for(let j=0;j<=NS;j++){const[a0,b0]=pts[Math.max(0,j-1)],[a1,b1]=pts[Math.min(NS,j+1)],dx=a1-a0,dy=b1-b0,d=Math.hypot(dx,dy)||1,w=hw*(1-j/NS);
+    L.push([pts[j][0]-dy/d*w,pts[j][1]+dx/d*w]);Rg.push([pts[j][0]+dy/d*w,pts[j][1]-dx/d*w])}
+   for(const[n,k]of[[NS,.22],[NS*.6|0,.22],[NS*.3|0,.25]]){g.globalAlpha=al*k;g.beginPath();g.moveTo(L[0][0],L[0][1]);for(let j=1;j<=n;j++)g.lineTo(L[j][0],L[j][1]);for(let j=n;j>=0;j--)g.lineTo(Rg[j][0],Rg[j][1]);g.closePath();g.fill()}// stacked: the tail fades toward its end
+   g.globalAlpha=al*.55;g.beginPath();g.arc(pts[0][0],pts[0][1],hw*.8,0,7);g.fill()}
+  const nt=GFX_LOW?5:10;g.fillStyle='#8fa6d6';for(let i=0;i<nt;i++){const p=(t*.32+i*.373)%1,a=i*1.71,r=Rr*(.2+.65*((i*.618)%1)),tx=X+Math.cos(a)*r,ty=Y+Math.sin(a)*r*.8-12+p*26;// tears sink and fade
+   g.globalAlpha=Math.sin(p*Math.PI)*.75;g.beginPath();g.moveTo(tx,ty-4.5);g.quadraticCurveTo(tx+2,ty,tx,ty+2);g.quadraticCurveTo(tx-2,ty,tx,ty-4.5);g.fill()}
+  g.globalAlpha=1}
  // ice explosion ground: frosty disc that fades out at its edge, and a snowflake that grows as the chill builds; fades out after the blast
  // black hole: a dark swirling disk with violet spiral arms and matter falling in, shrinking just before it bursts into a white flash and violet shockwave
  for(const c of R.holes){if(!vis(c.x,c.y,c.r*1.2))continue;g.save();g.translate(c.x,c.y);
@@ -2123,6 +2208,8 @@ function world(px,py){
  for(const e of R.en)if(e.hp<e.max&&!EN[e.type].boss&&vis(e.x,e.y,e.r*3)){const bw=Math.max(18,e.r*2),y=e.y-e.r-8; // bosses use the top HUD bar
   g.fillStyle='rgba(0,0,0,.6)';g.fillRect(e.x-bw/2-1,y-1,bw+2,5);g.fillStyle='#d8344a';g.fillRect(e.x-bw/2,y,bw*Math.max(0,e.hp/e.max),3)}
  drawPlayer();
+ if(R.pu.shield>0){const a=R.pu.shield<1.2&&!RM?(Math.sin(R.t*20)>0?.25:.6):.55;g.globalAlpha=a;g.strokeStyle='#e6e0d8';g.lineWidth=2;g.beginPath();g.arc(R.x,R.y-14,30,0,7);g.stroke();
+  g.globalAlpha=a*.25;g.fillStyle='#bfd8ff';g.fill();g.globalAlpha=1}// shield power-up bubble; flickers in its last second
  {const hbw=36,hby=R.y+38;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(R.x-hbw/2-1,hby-1,hbw+2,6);g.fillStyle=R.hp/S.maxhp<.3?'#ff3040':'#d8344a';g.fillRect(R.x-hbw/2,hby,hbw*Math.max(0,R.hp)/S.maxhp,4)}
  for(const mi of R.mis){g.save();g.translate(mi.x,mi.y);g.rotate(mi.a);g.fillStyle='rgba(169,139,255,.3)';g.beginPath();g.arc(-6,0,mi.hit?10:6,0,7);g.fill();
   g.fillStyle='#a98bff';g.beginPath();g.arc(0,0,4,0,7);g.fill();g.fillStyle='#efe6ff';g.beginPath();g.arc(1,0,2,0,7);g.fill();g.restore()}
@@ -2285,13 +2372,15 @@ function hud(){
  g.textAlign='right';F(700,15);g.fillStyle='#d9a441';g.fillText(`${Math.floor(R.coins)} gold`,sx,ty0+34);g.fillStyle='#b3a493';g.fillText(`${R.kills} slain`,sx,ty0+52);
  let sy=ty0+58;// bottom of the right-hand group so far
  if(DEBUG){F(700,12);g.textAlign='left';const tx='DEBUG · NOT SAVED',tw=g.measureText(tx).width+16,x=sx-tw;g.fillStyle='rgba(58,14,20,.9)';rr(x,sy+2,tw,20,10);g.fill();g.strokeStyle='#c83848';g.lineWidth=1;g.stroke();g.fillStyle='#ffb0b8';g.textAlign='center';g.fillText(tx,x+tw/2,sy+16);sy+=24}// debug runs are flagged the whole time
- if(save.dps){// run damage total with DPS over the last 3 s in parentheses, under gold/slain: overall, then each held weapon (highest total first) in its colour
-  const now=Math.floor(R.t*4),per={},sec=Math.min(3,Math.max(.5,R.t));let tot=0;
-  for(const b of R.db)if(b.i>now-12)for(const k in b.s){per[k]=(per[k]||0)+b.s[k];tot+=b.s[k]}
-  const ds=R.dsum,all=Object.values(ds).reduce((a,b)=>a+b,0);
-  g.textAlign='right';F(700,15);g.fillStyle='#ffd27a';let y=sy+16;g.fillText(`Damage ${kfmt(all)} (${Math.round(tot/sec)} DPS)`,sx,y);F(600,13);y+=17;
-  Object.keys(R.w).sort((a,b)=>(ds[b]||0)-(ds[a]||0)).forEach((k,i)=>{g.fillStyle=WP[k].col;g.fillText(`#${i+1} ${WP[k].name} ${kfmt(ds[k]||0)} · ${all?Math.round((ds[k]||0)/all*100):0}% (${Math.round((per[k]||0)/sec)})`,sx,y);y+=16})}
 
+ {const act=PUK.filter(k=>R.pu[k]>0);if(act.length){const pw=60,gap=6,tot=act.length*pw+(act.length-1)*gap;let x=W/2-tot/2;const y=by0-24;
+  for(const k of act){g.fillStyle='rgba(12,6,8,.85)';rr(x,y,pw,24,12);g.fill();g.strokeStyle=PU[k].col;g.lineWidth=1.5;g.stroke();drawPU(k,x+12,y+12,.85);
+   F(700,13);g.textAlign='left';g.fillStyle='#efe6d8';g.fillText(Math.ceil(R.pu[k])+'s',x+27,y+16.5);x+=pw+gap}}}// active power-up drops
+ for(const p of R.pick)if(p.k==='chest'){// treasure chest off screen: a gold arrow on the screen edge points at it
+  const dx=(p.x-R.x)*Z,dy=(p.y-R.y)*Z,m=36;if(Math.abs(dx)<W/2-m/2&&Math.abs(dy)<H/2-m/2)continue;
+  const k=Math.min((W/2-m)/Math.abs(dx||1e-6),(H/2-m)/Math.abs(dy||1e-6)),ax=W/2+dx*k,ay=H/2+dy*k,a=Math.atan2(dy,dx),pl=RM?0:Math.sin(R.t*5)*3;
+  g.save();g.translate(ax,ay);g.rotate(a);g.fillStyle='rgba(12,6,8,.85)';g.beginPath();g.arc(-4,0,15,0,7);g.fill();g.strokeStyle='#d9a441';g.lineWidth=2;g.stroke();
+  g.fillStyle='#ffd27a';g.beginPath();g.moveTo(8+pl,0);g.lineTo(-4+pl,-8);g.lineTo(-1+pl,0);g.lineTo(-4+pl,8);g.closePath();g.fill();g.restore()}
  // icon bar, top-left: weapons row first, level-up boosts below
  const groups=[Object.keys(R.w).map(k=>[k,R.w[k],WMAX,WP[k].col,WP[k].name]),Object.keys(R.p).map(k=>[k,R.p[k],pmax(k),'#d9a441',PS[k].name])];
  let by=ty0,tip=null;
@@ -2304,9 +2393,22 @@ function hud(){
    g.fillStyle=full?'#d9a441':'rgba(12,6,8,.95)';rr(bx,byy,bw,13,6.5);g.fill();g.strokeStyle=full?'#5a3a10':col+'aa';g.lineWidth=1;g.stroke();
    g.fillStyle=full?'#1a0f04':'#efe6d8';g.fillText(lt,bx+bw/2,byy+10)});
   by+=rows*(TS+GP)+4}
+ let dpw=0;// DPS panel width, so the boss bar can step around it
+ if(save.dps){// owner's request (dev 0.5.5): under the weapon/boost icons, on its own dark panel. Run damage total with DPS over the
+  // last 3 s in parentheses: overall, then each held weapon (highest total first) in its colour
+  const now=Math.floor(R.t*4),per={},sec=Math.min(3,Math.max(.5,R.t));let tot=0;
+  for(const b of R.db)if(b.i>now-12)for(const k in b.s){per[k]=(per[k]||0)+b.s[k];tot+=b.s[k]}
+  const ds=R.dsum,all=Object.values(ds).reduce((a,b)=>a+b,0);
+  const head=`Damage ${kfmt(all)} (${Math.round(tot/sec)} DPS)`,lines=Object.keys(R.w).sort((a,b)=>(ds[b]||0)-(ds[a]||0)).map((k,i)=>[WP[k].col,`#${i+1} ${WP[k].name} ${kfmt(ds[k]||0)} · ${all?Math.round((ds[k]||0)/all*100):0}% (${Math.round((per[k]||0)/sec)})`]);
+  F(700,15);let mw=g.measureText(head).width;F(600,13);for(const[,t]of lines)mw=Math.max(mw,g.measureText(t).width);
+  dpw=Math.min(mw+20,W-lx-8);const ph=14+17+lines.length*16,y0=by+2;
+  g.fillStyle='rgba(8,4,6,.78)';rr(lx,y0,dpw,ph,8);g.fill();g.strokeStyle='rgba(217,164,65,.35)';g.lineWidth=1;g.stroke();
+  g.textAlign='left';F(700,15);g.fillStyle='#ffd27a';let y=y0+19;g.fillText(head,lx+10,y);F(600,13);y+=17;
+  for(const[c,t]of lines){g.fillStyle=c;g.fillText(t,lx+10,y);y+=16}
+  by=y0+ph+4}
  // boss bar: under the timer, pushed below the icons / the health group if it would overlap them
  const boss=R.en.find(e=>EN[e.type].boss);
- if(boss){const bw2=Math.min(420,W-lx-rx),x=(W-bw2)/2,y=Math.max(W<600?76:62,x<lx+per*(TS+GP)?by+6:0,x+bw2>sx-hbw-8?sy+6:0);g.fillStyle='#24181c';g.fillRect(x,y,bw2,10);g.fillStyle='#c84040';g.fillRect(x,y,bw2*Math.max(0,boss.hp)/boss.max,10);
+ if(boss){const bw2=Math.min(420,W-lx-rx),x=(W-bw2)/2,y=Math.max(W<600?76:62,x<lx+Math.max(per*(TS+GP),dpw)?by+6:0,x+bw2>sx-hbw-8?sy+6:0);g.fillStyle='#24181c';g.fillRect(x,y,bw2,10);g.fillStyle='#c84040';g.fillRect(x,y,bw2*Math.max(0,boss.hp)/boss.max,10);
   g.textAlign='center';F(700,14);g.fillStyle='#f0c8c8';g.fillText(EN[boss.type].boss,W/2,y+26)}
  if(tip){F(700,13);g.textAlign='left';const tw=g.measureText(tip.text).width+16,tx=Math.min(tip.x,W-tw-8),ty=tip.y+TS+6;g.fillStyle='rgba(12,6,8,.94)';rr(tx,ty,tw,24,5);g.fill();g.strokeStyle='#b08a48';g.lineWidth=1;g.stroke();g.fillStyle='#efe6d8';g.fillText(tip.text,tx+8,ty+16.5)}
  if(R.toast&&R.toast.t>0){g.globalAlpha=Math.min(1,R.toast.t);g.textAlign='center';F(700,21,'"Cinzel"');g.fillStyle='#d9a441';g.fillText(R.toast.text,W/2,H*.3);g.globalAlpha=1}
@@ -2510,6 +2612,8 @@ $('#cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)
 $('#bReroll').onclick=()=>{if(R.rerolls>0){R.rerolls--;state='play';openLvl()}};
 $('#bZoomIn').onclick=e=>{setZoom(Z+.1);e.currentTarget.blur()};$('#bZoomOut').onclick=e=>{setZoom(Z-.1);e.currentTarget.blur()};
 $('#bPause').onclick=pause;$('#bResume').onclick=resume;
+$('#bClaim').onclick=()=>{if(state==='ask'){R.claimed=1;end(true)}};// win at 10:00: full chest odds
+$('#bEndless').onclick=()=>{if(state==='ask'){toast('Endless mode: a boss every 90 seconds');resume()}};
 $('#bFs').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else reqFs();setTimeout(syncFs,100)};
 $('#bDev').onclick=e=>{setDev(!DEBUG);e.currentTarget.blur()};
 $('#bExp').onclick=e=>{exportSave();e.currentTarget.blur()};
