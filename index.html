@@ -206,13 +206,13 @@ button:focus-visible,button.go:focus-visible,summary:focus-visible,a:focus-visib
 @keyframes celShine{to{background-position:-300% 0}}
 @media(prefers-reduced-motion:reduce){.chest,.chest *,.chest.open.more #bChest{animation:none!important}.flash{display:none}.prize .ctile{transform:scale(1.34)}.prize .bst{opacity:.5}}
 .chest.open>svg,.chest.spin>svg{filter:drop-shadow(0 0 14px #ffb347)}
-.chest[data-k=skin].open>svg,.chest[data-k=jack].open>svg{filter:drop-shadow(0 0 18px #a98bff)}.chest[data-k=star].open>svg{filter:drop-shadow(0 0 16px #4fc3ff)}
+.chest[data-k=skin].open>svg{filter:drop-shadow(0 0 18px #a98bff)}.chest[data-k=star].open>svg{filter:drop-shadow(0 0 16px #4fc3ff)}
 #chR{display:none;margin:0;flex-direction:column}.chest.open #chR,.chest.spin #chR:not(:empty){display:flex}#chPrev{margin:0;flex:1 1 100%;font-size:14px;color:var(--dim)}#chPrev:empty{display:none}
 .cwin::before{left:0}#over{scrollbar-gutter:stable}
 .chest.open>svg{width:clamp(44px,8.6vh,64px)}.chest.more #bChest{order:1;min-height:44px;margin-top:4px}.chest #chPrev{order:2;flex:none}
 #chR small{text-transform:uppercase;letter-spacing:.14em;font-size:13px;font-weight:700}
 #chR b{font:700 22px "Cinzel",Georgia,serif;color:var(--ink)}#chR span{color:var(--dim)}
-.chest[data-k=boost] small,.chest[data-k=gold] small{color:#ff9a3a}.chest[data-k=star] small{color:#4fc3ff}.chest[data-k=jack] small{color:#c9a0ff}.chest[data-k=up] small{color:#d9a441}.chest[data-k=skin] small{color:#c9a0ff}
+.chest[data-k=boost] small,.chest[data-k=gold] small{color:#ff9a3a}.chest[data-k=star] small{color:#4fc3ff}.chest[data-k=up] small{color:#d9a441}.chest[data-k=skin] small{color:#c9a0ff}
 .cwin{border:1px solid var(--line);background:#0d090d}.cwin::before,.cwin::after{background:linear-gradient(90deg,#0d090d,transparent)}
 .ctile{background:linear-gradient(#1c1318,color-mix(in srgb,var(--c) 22%,#0e090d))}.cmark{background:var(--ink);box-shadow:0 0 10px var(--ink)}
 .rwin{flex:none;width:100%}#chR{align-items:center}#chR small{letter-spacing:0;text-transform:none;font-size:15px}#chPrev{flex:none}
@@ -376,7 +376,7 @@ button.tc:active:not(:disabled){transform:translateY(-4px)}
 // DEV COPY: the same file also runs at nitsuganl.github.io/GameTest-dev/ (repo GameTest-dev), where new versions are tried
 // before release. There it shows "DEV" by the version and keeps its own save, so testing never touches the real save.
 const DEV_CH=location.pathname.includes('/GameTest-dev/');
-const GAME_VER=13;const GAME_LABEL='0.9.15';
+const GAME_VER=14;const GAME_LABEL='0.9.16';
 document.getElementById('gVer').textContent='v'+GAME_LABEL+(DEV_CH?' DEV':'');
 // Shown once a newer version has been downloaded; the notice sits on the main menu, so it never interrupts a run.
 window.showUpdate=v=>{document.getElementById('updTxt').textContent='Update ready: version '+v;document.getElementById('upd').hidden=false};
@@ -747,7 +747,7 @@ const SKIN_BUFF={default:[m=>`+${r2(5*m)}% damage`,(s,m)=>{s.dmg*=1+.05*m}],lich
  astral:[m=>`+${r2(12*m)}% weapon area`,(s,m)=>{s.area*=1+.12*m}],countess:[m=>`Heal ${r2(m)} HP every 5 kills`,(s,m)=>{}],revenant:[m=>`Take ${r2(10*m)}% less damage`,(s,m)=>{s.dr*=1-.1*m}],wanderer:[m=>`+${r2(25*m)}% gold`,(s,m)=>{s.coinm*=1+.25*m}]};
 // CHARACTERS AND SKINS (owner's request, dev 0.9.3): the entries in SKINS are now called characters in the game (code and saves keep the old names).
 // LOOKS lists the skins of a character: looks only, no buff, free with the character. save.look[character] holds the pick ('' = original)
-const LOOKS={revenant:{'':'Original',knight:'Dread Knight'},countess:{'':'Feather Hat',headband:'Rose Headband',nohat:'No Hat'},wanderer:{'':'Original',mask:'Masked',wings:'Demon Wings'}};
+const LOOKS={revenant:{'':'Original',knight:'Dread Knight'},countess:{'':'Feather Hat',headband:'Rose Headband',nohat:'No Hat'},wanderer:{'':'Original',mask:'Masked',wings:'Demon Wings'},fallen:{'':'Original',sitting:'Dark Meditation'}};
 const lookOf=k=>{const l=save.look&&save.look[k];return LOOKS[k]&&Object.keys(LOOKS[k]).includes(l)?l:''};
 const buffTxt=k=>SKIN_BUFF[k][0](MSTM(k));
 // SKIN SHOP (dev 0.4.5, owner's split): skins with a price are bought with gold in the Skins menu and never come from a spin;
@@ -777,19 +777,18 @@ const cost=it=>Math.round(it.base*(1+U(it.id)*.8));
 const BOOSTS={wpn:['Head start','Your starting weapon begins at level 2'],xp:['Extra XP','+50% experience','xpm',1.5],spd:['Extra speed','+15% move speed','spd',1.15],
  cd:['Faster cooldowns','-15% cooldowns','cdm',.85],dmg:['Extra damage','+20% damage','dmg',1.2],hp:['Extra health','+25% max health','maxhp',1.25],gold:['Extra gold','+50% gold','coinm',1.5]};
 // chest rework (dev 0.7.6): Common = next-run boost or a gold pouch (half each), Rare = free upgrade level,
-// Epic = mastery star for a skin (the one worn, else another owned one), Legendary = a skin not owned yet, or a 2000 gold jackpot once all are owned
+// Epic = mastery star for a skin (the one worn, else another owned one), Legendary = a skin not owned yet; once all are owned that chance goes to the mastery star (owner's request, dev 0.9.16: no gold jackpot)
 // spins stack (owner's request, dev 0.8.2): 1 for surviving 5:00 ('half' odds) and a 2nd for winning ('full' odds); the harder graveyard has better odds (half2 / full2)
 const CHEST_ODDS={half:{boost:.60,up:.28,star:.10,skin:.02},full:{boost:.30,up:.37,star:.25,skin:.08},half2:{boost:.45,up:.33,star:.17,skin:.05},full2:{boost:.15,up:.37,star:.33,skin:.15}};
 const chestOdds=full=>CHEST_ODDS[(full?'full':'half')+(MAP==='grave'?'2':'')];
 for(const o of Object.values(CHEST_ODDS))console.assert(Math.abs(o.boost+o.up+o.star+o.skin-1)<1e-9,'chest odds');
 const chestTier=o=>{const r=Math.random();return r<o.skin?'skin':r<o.skin+o.star?'star':r<o.skin+o.star+o.up?'up':'boost'};
-const JACKPOT=2000;
 const pickR=a=>a[Math.random()*a.length|0];
 function openChest(full){
  const o=chestOdds(full),locked=Object.keys(SKINS).filter(k=>!owned(k)),open=SHOP.filter(it=>U(it.id)<it.max);
  const mast=owned(save.skin)&&MST(save.skin)<3?[save.skin]:Object.keys(SKINS).filter(k=>owned(k)&&MST(k)<3);
  let k=chestTier(o);
- if(k==='skin'&&!locked.length){save.coins+=JACKPOT;return{k:'jack',full,id:JACKPOT,tier:'Legendary',t:'Jackpot: '+JACKPOT+' gold',d:'You own every character, so the chest pays out in gold.'}}
+ if(k==='skin'&&!locked.length)k='star'; // every character owned
  if(k==='star'&&!mast.length)k='up';   // nothing left to win: fall back down the table
  if(k==='up'&&!open.length)k='boost';
  if(k==='skin'){const s=pickR(locked);save.skins[s]=1;return{k,full,id:s,tier:'Legendary',t:'New character: '+SKINS[s].name,d:'Play them from the Characters menu.'}}
@@ -1479,11 +1478,11 @@ function end(win){
 }
 let chestRes=null,chestQ=[],chestN=0,chestOld=[],spinning=false;// chestQ: spins still to come after chestRes
 // chest roulette: a prize reel mixed at the chest's real odds slides past and eases to a stop on the prize already rolled in end()
-const BICON={wpn:'missiles',xp:'xpg',spd:'spd',cd:'cdr',dmg:'dmg',hp:'hp',gold:'greed'},RCOL={boost:'#ff9a3a',gold:'#ff9a3a',up:'#d9a441',star:'#4fc3ff',skin:'#a98bff',jack:'#a98bff'};
+const BICON={wpn:'missiles',xp:'xpg',spd:'spd',cd:'cdr',dmg:'dmg',hp:'hp',gold:'greed'},RCOL={boost:'#ff9a3a',gold:'#ff9a3a',up:'#d9a441',star:'#4fc3ff',skin:'#a98bff'};
 function prizeTile(k,id){const d=document.createElement('div');d.className='ctile';d.style.setProperty('--c',RCOL[k]);
  if(k==='skin'||k==='star'){const p=document.createElement('canvas');p.width=p.height=96;p.getContext('2d').drawImage(skinPic(id),0,0);d.append(p)}
- else{const ic=k==='up'?id:k==='gold'||k==='jack'?'cash':BICON[id],s=document.createElement('span');s.className='ric';s.style.color=RCOL[k];s.innerHTML=ICON[ic]?svg(ic):'✦';d.append(s)}
- const n=document.createElement('span');n.textContent=k==='skin'?SKINS[id].name:k==='star'?'\u2605 '+SKINS[id].name:k==='up'?SHOP.find(i=>i.id===id).name:k==='gold'||k==='jack'?id+' gold':BOOSTS[id][0];d.append(n);return d}
+ else{const ic=k==='up'?id:k==='gold'?'cash':BICON[id],s=document.createElement('span');s.className='ric';s.style.color=RCOL[k];s.innerHTML=ICON[ic]?svg(ic):'✦';d.append(s)}
+ const n=document.createElement('span');n.textContent=k==='skin'?SKINS[id].name:k==='star'?'\u2605 '+SKINS[id].name:k==='up'?SHOP.find(i=>i.id===id).name:k==='gold'?id+' gold':BOOSTS[id][0];d.append(n);return d}
 // ---------- chest effects: one canvas over the results screen for sparks (s), bouncing coins (c), confetti (f), shockwave rings (r), dust (d) and a light pillar (b) ----------
 // its loop runs only while something is still moving; fxS is the screen shake, which dies down by itself
 let fxP=[],fxS=0,fxOn=false,fxT=0;
@@ -1514,7 +1513,7 @@ const chTick=v=>chSnd(.13+.12*(1-v),t=>{const f=430+820*v;sTone('triangle',f,f*.
 let chCoinT=0;const chCoin=()=>{const n=performance.now();if(n-chCoinT<45)return;chCoinT=n;chSnd(.07,t=>{const f=2300+Math.random()*900;sTone('sine',f,f,t,.001,.6,.12);sTone('sine',f*1.5,f*1.5,t,.001,.3,.08)})};
 // prize celebration, one step bigger per rarity: n sparks, size d, rings, shake, coins, confetti and a light pillar
 const CEL={boost:{n:26,d:330,c:['#ff9a3a','#ffd27a'],rings:1,sh:4},up:{n:46,d:460,c:['#d9a441','#fff0b0','#ffd27a'],rings:2,sh:6},star:{n:70,d:600,c:['#4fc3ff','#bfefff','#ffffff'],rings:3,sh:9},skin:{n:100,d:760,c:['#a98bff','#e0c8ff','#ffd27a','#ff8ad8'],rings:4,sh:15,conf:80,pil:1}};
-function chReveal(res,tile){const kk=res.k,k={gold:'boost',jack:'skin'}[kk]||kk,ch=$('#chest'),rw=$('#rwin'),sp=CEL[k],col=RCOL[kk],P=document.createElement('div');
+function chReveal(res,tile){const kk=res.k,k=kk==='gold'?'boost':kk,ch=$('#chest'),rw=$('#rwin'),sp=CEL[k],col=RCOL[kk],P=document.createElement('div');
  rw.style.scale='';rw.style.setProperty('--c',col);ch.style.setProperty('--c',col);ch.className='chest open cel-'+k;ch.dataset.k=kk;$('.ro').classList.remove('tense');
  P.className='prize';P.style.setProperty('--c',col);P.innerHTML=BURST;tile.style.scale='';P.append(tile);rw.append(P);rw.insertAdjacentHTML('beforeend','<i class="flash"></i>');
  $('#chR').innerHTML=res.html;chSlam(k==='boost'?.3:.5);sfx('chest');if(k==='up'||k==='star')sfx('lvl');else if(k==='skin')sfx('win');if(navigator.vibrate)try{navigator.vibrate(k==='skin'?[60,40,120]:35)}catch(e){}
@@ -1523,7 +1522,7 @@ function chReveal(res,tile){const kk=res.k,k={gold:'boost',jack:'skin'}[kk]||kk,
  fxAdd('s',sp.n,x,y,{v:sp.d*2,g:420,dr:2.6,r:3,L:1.1,c:sp.c});
  if(sp.conf)fxAdd('f',sp.conf,x,y,{v:900,sp:2.6,g:520,dr:1.6,r:5,L:2.8,c:sp.c,del:.15});
  // gold prizes pay out: coins fly up and bounce while the number counts up to the amount
- if(kk==='gold'||kk==='jack'){fxAdd('c',kk==='jack'?60:26,x,y,{v:820,sp:1.5,g:1500,r:8,L:2.2,del:.35,f:fl});
+ if(kk==='gold'){fxAdd('c',26,x,y,{v:820,sp:1.5,g:1500,r:8,L:2.2,del:.35,f:fl});
   const b=$('#chR b'),full=res.t;if(!RM){$('#chR').setAttribute('aria-busy','true');const t0=performance.now(),cnt=now=>{const u=Math.min(1,Math.max(0,(now-t0-300)/900));if($('#chR b')!==b)return;b.textContent=u<1?full.replace(/\d+/,Math.round(res.id*(1-Math.pow(1-u,2)))):full;if(u<1)requestAnimationFrame(cnt);else $('#chR').removeAttribute('aria-busy')};requestAnimationFrame(cnt)}}}
 let hurry=false;// tapping the chest during the reel plays the rest of the spin four times as fast
 function chestReset(){const ch=$('#chest'),s=ch.querySelector('svg'),rw=$('#rwin');s.style.transform=s.style.translate=s.querySelector('.lid').style.transform='';rw.style.scale='';rw.querySelectorAll('.prize,.flash').forEach(e=>e.remove());$('.ro').classList.remove('tense');$('#chR').removeAttribute('aria-busy')}
@@ -1531,10 +1530,10 @@ function spinChest(){
  const ch=$('#chest');if(!chestRes||spinning)return;
  if(chestN-chestQ.length===1)chestOld=[];else $('#chPrev').textContent='Already won: '+chestOld.join(', ');
  chestReset();spinning=true;hurry=false;ch.className=RM?'chest spin':'chest wind';delete ch.dataset.k;$('#chR').innerHTML='';
- const o=chestOdds(chestRes.full),skins=Object.keys(SKINS).filter(k=>k!=='default'),N=62,WI=54,STEP=96,st=$('#rstrip'),rw=$('#rwin'),nd=$('#rwin .cmark i'),sv=ch.querySelector('svg'),lid=sv.querySelector('.lid');
- const rand=()=>{let k=chestTier(o);if(k==='boost'&&Math.random()<.5)k='gold';return[k,k==='skin'?pickR(skins):k==='star'?pickR(Object.keys(SKINS)):k==='up'?pickR(SHOP).id:k==='gold'?Math.round((150+Math.random()*250)/10)*10:pickR(Object.keys(BOOSTS))]};
+ const o=chestOdds(chestRes.full),skins=Object.keys(SKINS).filter(k=>k!=='default'),noNew=chestRes.k!=='skin'&&Object.keys(SKINS).every(owned),N=62,WI=54,STEP=96,st=$('#rstrip'),rw=$('#rwin'),nd=$('#rwin .cmark i'),sv=ch.querySelector('svg'),lid=sv.querySelector('.lid');
+ const rand=()=>{let k=chestTier(o);if(k==='boost'&&Math.random()<.5)k='gold';if(k==='skin'&&noNew)k='star';return[k,k==='skin'?pickR(skins):k==='star'?pickR(Object.keys(SKINS)):k==='up'?pickR(SHOP).id:k==='gold'?Math.round((150+Math.random()*250)/10)*10:pickR(Object.keys(BOOSTS))]};
  st.innerHTML='';st.style.transform='';for(let i=0;i<N;i++)st.append(i===WI?prizeTile(chestRes.k,chestRes.id):prizeTile(...rand()));
- const win=st.children[WI],WD=RM?0:.95,RN=RM?.5:5,SN=RM?.01:.26,HD=RM?0:/skin|jack/.test(chestRes.k)?.7:.28;// leap, reel, snap, held breath (longer before a legendary)
+ const win=st.children[WI],WD=RM?0:.95,RN=RM?.5:5,SN=RM?.01:.26,HD=RM?0:chestRes.k==='skin'?.7:.28;// leap, reel, snap, held breath (longer before a legendary)
  let T=0,prev=performance.now(),last=-1,ph=0,cw=0,mid=0,end=0,na=0,ev=0,big=[],tk=0;
  const at=()=>{const r=sv.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height*.5,r.width,r.bottom]};
  if(!RM)sfx('case');
@@ -2058,7 +2057,7 @@ function skinBody(s,key,walk,look){
  if(key==='countess')return drawCountess(s,walk,look);
  if(key==='lich')return drawLich(s,walk);
  if(key==='pyro')return drawPyro(s);
- if(key==='fallen')return drawFallen(s);
+ if(key==='fallen')return drawFallen(s,look);
  if(key==='archangel')return drawArchangel(s,walk);
  if(key==='wraith')return drawWraith(s,walk);
  if(key==='astral')return drawAstral(s,walk);
@@ -2913,19 +2912,39 @@ return function(s,walk){
  if(!RM)for(let i=0;i<7;i++){const k=(t*.35+i/7)%1,x=Math.sin(i*2.4)*13;g.globalAlpha=A0*Math.sin(k*Math.PI)*.8;g.fillStyle='#ffe08a';g.beginPath();g.arc(x+Math.sin(t+i)*1.2,16-k*26,.32,0,7);g.fill()}
  g.globalAlpha=A0;g.restore();
 }})();
-// THE FALLEN SORCERER (remodel, dev 0.9.12; replaced the front-facing one): three-quarter view, a fallen master of the mystic arts. A hood of flat, sharp planes with a low
-// gold brow hangs over his face (owner: a hood must partly hide it): a broken golden mask on one half, his own seething face on the other, eyes burning from the shadow.
-// Ridged horns grow from his forehead. Tall crimson collar, one-piece cape with a pointed gold-edged hem, fitted sleeves, a turning spell circle over his open palm and
-// a clenched fist trailing magic. He hovers with his toes down. Drawn at ten times size, then scaled down
+// THE FALLEN SORCERER (remodel, dev 0.9.12; new pose, runes and sitting skin, dev 0.9.16): three-quarter view, a fallen master of the mystic arts. A hood of flat, sharp
+// planes with a low gold brow hangs over his face (owner: a hood must partly hide it): a broken golden mask on one half, his own seething face on the other, eyes burning from
+// the shadow. Ridged horns grow from his forehead. Tall crimson collar, one-piece cape with a pointed gold-edged hem, fitted sleeves. Near hand raised with two fingers up and a
+// small spell on their tips; far hand palm up under a floating open spellbook (owner: no page turning). A great spell circle and a ring of glowing signs turn behind him.
+// Two looks (LOOKS.fallen): '' = he hovers with his toes down, 'sitting' = he sits cross-legged in the air. Drawn at ten times size, then scaled down
 const drawFallen=(()=>{
 const PC={},P=d=>PC[d]||(PC[d]=new Path2D(d)),
  fold=(x0,y0,cx,cy,x1,y1,w)=>{const d=Math.hypot(x1-x0,y1-y0)||1,nx=-(y1-y0)/d*w,ny=(x1-x0)/d*w;return`M${x0} ${y0}Q${(cx+nx).toFixed(1)} ${(cy+ny).toFixed(1)} ${x1} ${y1}Q${(cx-nx).toFixed(1)} ${(cy-ny).toFixed(1)} ${x0} ${y0}z`},
  poly=(n,r,o)=>{let d='';for(let i=0;i<n;i++){const a=o+i*Math.PI*2/n;d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(1)+' '+(Math.sin(a)*r).toFixed(1)}return d+'z'},
  circ=r=>`M${r} 0A${r} ${r} 0 1 1 ${-r} 0A${r} ${r} 0 1 1 ${r} 0z`,
  thorn=(n,r,l,w)=>{let d='';for(let i=0;i<n;i++){const a=i*Math.PI*2/n,f=(q,b)=>(Math.cos(b)*q).toFixed(1)+' '+(Math.sin(b)*q).toFixed(1);d+=`M${f(r,a-w)}L${f(r+(i%2?l*.6:l),a+.05)}L${f(r,a+w)}z`}return d},
- M1=circ(60)+circ(52),M2=poly(4,52,0)+poly(4,52,Math.PI/4),M3=circ(34)+poly(3,34,-Math.PI/2),TH=thorn(12,60,17,.1);
+ M1=circ(60)+circ(52),M2=poly(4,52,0)+poly(4,52,Math.PI/4),M3=circ(34)+poly(3,34,-Math.PI/2),TH=thorn(12,60,17,.1),MC=circ(44);
 // drawn at ten times size (whole numbers), then scaled down
-return function(s){
+// arcane signs (made up, not a real alphabet), as lines of points in a box about 12 wide and 20 high
+const RUNE=[[[-4,10],[-4,-10],[5,-4],[-4,2]],[[4,-10],[-4,0],[4,10]],[[-5,-10],[-5,10]],[[-5,10],[-5,-10],[5,-10],[5,10]],[[0,-10],[0,10]],[[-5,-10],[0,-2],[5,-10]],[[0,-10],[5,-3],[0,4],[-5,-3],[0,-10]]],
+ SIGNS=[[RUNE[0]],[RUNE[1],[[-4,0],[5,0]]],[RUNE[4],[[-5,-4],[5,3]]],[RUNE[3],[[-5,0],[5,0]]],[RUNE[6],[[0,4],[0,10]]],[RUNE[4],RUNE[5],[[-4,10],[4,10]]],[RUNE[2],[[-5,-5],[5,0],[-5,5]]],[[[-5,-10],[5,-3],[-5,3],[5,10]],[[5,-10],[5,-3]]]];
+// the spellbook in space, turned toward him: a leaf at angle th (0 = flat to the right, PI = flat to the left), u from spine to edge, v from bottom (-1) to top (1), h above the leaf
+const BY=.62,BP=.78,cy=Math.cos(BY),sy=Math.sin(BY),cp=Math.cos(BP),sp=Math.sin(BP),OP=.27,
+ bk=(th,u,v,h)=>{const c=Math.cos(th),q=Math.sin(th),x=c*70*u-q*c*h,z=q*70*u+c*c*h,y=v*50,Y=y*cp+z*sp,Z=z*cp-y*sp,X=x*cy-Z*sy,W=x*sy+Z*cy,p=430/(430-W);return[X*p,-Y*p]},
+ rise=u=>3+5*u+8*Math.sin(Math.PI*Math.pow(u,.62)),US=Array.from({length:27},(_,i)=>Math.pow(i/26,1.35)),
+ row=(th,v,f)=>US.map(u=>bk(th,u,v,f(u))),D=l=>'M'+l.map(a=>a[0].toFixed(1)+' '+a[1].toFixed(1)).join('L'),
+ BOOK=[Math.PI-OP,OP].map((th,i)=>{const k=1.09,cv=[bk(th,0,-k,-3),bk(th,k,-k,-3),bk(th,k,k,-3),bk(th,0,k,-3)],zero=()=>0,lo=row(th,-1,rise),hi=row(th,1,rise),sg=(j,u,v)=>SIGNS[j%8].map(l=>D(l.map(p=>{const e=u+p[0]*.0115;return bk(th,e,v-p[1]*.0165,rise(e))}))).join('');
+  return{cv:D(cv)+'z',ed:D([bk(th,.04,-k*.96,-3),bk(th,k*.96,-k*.96,-3),bk(th,k*.96,k*.96,-3),bk(th,.04,k*.96,-3)]),pg:D([...lo,...hi.reverse()])+'z',fr:D([...lo,...row(th,-1,zero).reverse()])+'z',sd:D([bk(th,1,-1,9),bk(th,1,1,9),bk(th,1,1,0),bk(th,1,-1,0)])+'z',
+   ls:[.3,.6].map(e=>D(row(th,-1,u=>rise(u)*e))).join(''),ss:[3,6].map(h=>D([bk(th,1,-1,h),bk(th,1,1,h)])).join(''),tx:[.62,.08,-.46].map((v,a)=>[.28,.47,.66,.85].map((u,b)=>(i?a===2&&b>1:a===2&&b>2)?'':sg(a*4+b*3+i*5,u,v)).join('')).join(''),e:bk(th,1,0,9)}}),
+ // twelve signs in a ring behind him, split in two so they can glow in turn
+ RING=[0,1].map(o=>[0,1,2,3,4,5].map(i=>{const a=(i*2+o)*Math.PI/6,c=Math.cos(a),q=Math.sin(a);return SIGNS[(i*2+o)*5%8].map(l=>D(l.map(([x,y])=>{x*=1.5;y=y*1.5-224;return[x*c-y*q,x*q+y*c]}))).join('')}).join('')),
+ SPN=D([bk(OP,0,-1.09,0),bk(OP,0,1.09,0)]);
+// a finger or thumb from its base to its tip: points are [x, y, half width]; open at the base so it runs into the palm
+const tube=p=>{const n=p.length,L=[],R=[];for(let i=0;i<n;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l*p[i][2],ny=(b[0]-a[0])/l*p[i][2];L.push([p[i][0]+nx,p[i][1]+ny]);R.push([p[i][0]-nx,p[i][1]-ny])}
+ const f=q=>q[0].toFixed(1)+' '+q[1].toFixed(1),run=q=>{let d='';for(let i=1;i<q.length-1;i++)d+=`Q${f(q[i])} ${f([(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2])}`;return d+`L${f(q[q.length-1])}`},e=p[n-1],o=p[n-2],l=Math.hypot(e[0]-o[0],e[1]-o[1]),ux=(e[0]-o[0])/l*e[2]*1.35,uy=(e[1]-o[1])/l*e[2]*1.35,A=L[n-1],B=R[n-1];
+ return{d:`M${f(L[0])}${run(L)}C${f([A[0]+ux,A[1]+uy])} ${f([B[0]+ux,B[1]+uy])} ${f(B)}${run([...R].reverse())}`,hi:`M${f(L[0])}${run(L)}`,lo:`M${f(R[0])}${run(R)}`}};
+return function(s,look){
+ const SIT=look==='sitting';
  const t=RM?0:ct(),A0=g.globalAlpha,OL='#060408',RIM='#5d5274',GD='#d9a441',GL='#ffe39a',GS='#74501a',RD='#ff2a3a',sn=(k,o=0)=>RM?0:Math.sin(t*k+o),fl=RM?.95:.88+.12*Math.sin(t*6),
  lg=(x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q},
  F=(f,d)=>{g.fillStyle=f;g.fill(P(d))},S=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(P(d))},
@@ -2940,7 +2959,13 @@ return function(s){
  horn=(i,ic,o,oc,tp)=>{const d=`M${i}Q${ic} ${tp}Q${oc} ${o}z`,m=[i[0]*.5+o[0]*.5,(i[1]+o[1])/2],mc=[ic[0]*.5+oc[0]*.5,(ic[1]+oc[1])/2];S(OL,9,d);F('#120e18',d);F('#352e42',`M${i}Q${ic} ${tp}Q${mc} ${m}z`);
   g.save();g.clip(P(d));for(const u of[.12,.27,.41,.54,.66,.77,.87]){const a=qb(i,ic,tp,u),b=qb(o,oc,tp,u),r=`M${a}Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2-9} ${b}`;S(OL,4.4,r);g.translate(0,-3.4);S('rgba(150,136,178,.65)',1.8,r);g.translate(0,3.4)}g.restore();S('#c22238',4.6,`M${o}Q${oc} ${tp}`)};
  g.save();g.translate(0,1.4+sn(2.2)*1.3);g.scale(.086,.086);g.lineJoin='round';g.lineCap='round';
- const cw=s*.05+sn(1.7)*.02,ox=-222,oy=-262;
+ const cw=s*.05+sn(1.7)*.02,ox=-179,oy=-246;
+ // ---- a great spell circle turning slowly behind him
+ halo(8,-110,250,'255,24,40',.34*fl);
+ g.save();g.translate(8,-110);g.scale(3.35,3.35);for(const[d,a,w]of[[M1,0,1.1],[M2,t*.16,.8],[MC,0,.7]]){g.save();g.rotate(a);S('rgba(255,24,44,.3)',w+2.6,d);S('#e0202f',w+.5,d);S('#ff9a90',w*.4,d);g.restore()}
+ g.restore();
+ // ---- glowing signs circling slowly behind him
+ g.save();g.translate(8,-110);g.rotate(-t*.14);RING.forEach((d,i)=>{g.globalAlpha=A0*(.72+.28*sn(1.8,i*Math.PI));S('rgba(255,24,44,.35)',10,d);S(RD,4.6,d);S('#ffd0c8',1.7,d)});g.globalAlpha=A0;g.restore();
  // ---- one cape from both shoulders: crimson lining behind him, both front edges turned back to show the black outside, swept into points, gold all the way round
  sway(-150,cw,()=>{
   const HM='M-190 126C-164 130-140 150-130 192-114 164-86 166-64 208-46 178-14 180 8 218 28 180 62 178 86 208 98 168 128 156 164 162 164 150 166 138 166 126',NE='C-114-134-158-86 -196-36-224-4-258 18-304 28-270 46-256 86-276 128-246 114-214 126-200 174-192 158-180 148-162 144',FE='C106-124 132-66 152-14 168 24 188 52 222 70 202 86 198 108 212 138 188 130 168 142 160 178';
@@ -2957,6 +2982,27 @@ return function(s){
  // ---- tall cloak collar standing up behind the hood
  pl('M-52-144C-88-172-120-222-132-286-98-264-60-250-20-244L46-244C84-250 118-261 148-278 140-220 112-174 72-142z',CR(-60,-270,30,-150),0);F('rgba(12,2,6,.55)',fold(-46,-156,-86,-204,-118,-266,9)+fold(-46,-170,-70,-214,-84,-256,6)+fold(62,-154,104,-204,134,-260,9)+fold(62,-170,88,-212,100,-252,6));
  band('M-54-144C-90-174-121-222-132-284',6.5);band('M74-142C112-176 139-220 148-276',6.5);
+ if(SIT){
+ // ---- legs: he sits cross-legged in the air. One shin: gold knee cup, slim shin guard, soft leather boot lying on its side with a plated toe
+ const shin=(x,y,a,k,m,far)=>{g.save();g.translate(x,y);g.scale(m*k,k);g.rotate(a);
+  pl('M-6-23C30-27 62-24 88-15 104-10 116-10 127-13 142-17 160-12 175-2 189 7 199 17 195 25 184 30 164 26 147 24 135 24 126 29 112 26 90 23 50 27-4 24z',far?lg(0,-24,20,30,'#2c2638','#18131f','#0b080f'):lg(0,-24,20,30,'#3e364f','#1f1a2a','#0d0a12'));
+  F('rgba(4,2,8,.5)','M-4 24C50 27 90 23 112 26 126 29 135 24 147 24 164 26 184 30 195 25 180 20 160 15 146 13 130 12 122 17 110 14 80 10 40 12-4 10z');
+  ob('M110 24C122 29 135 24 147 24 164 26 184 30 196 24L195 31C184 36 164 32 147 30 136 31 122 36 110 31z','#17121f',5);S('#5d5274',1.6,'M113 28C124 32 136 27 148 27 164 29 182 32 193 28');
+  ob('M161-9C176-3 192 9 195 24 184 28 172 27 159 24 154 12 155 0 161-9z',AU(160,-8,190,30),4);F('rgba(80,44,10,.45)','M157 14C170 17 184 20 195 24 184 28 172 27 159 24z');S(GS,2.2,'M170-3C166 6 167 17 171 26M182 5C178 12 179 19 182 26');S(GL,2,'M165-3C175 1 185 9 189 17');
+  ob('M14-15C46-19 74-13 95-3L98 1C72 8 42 9 14 6z',AU(14,-16,30,10),4);S(GL,2,'M22-9C48-12 70-7 87-1');F('rgba(80,44,10,.5)','M14 6C42 9 72 8 98 1 72 2 42 2 14 0z');
+  band('M107-12C101 0 102 13 108 24',5);
+  ob('M-17-25L15-21C10-7 11 9 15 23L-15 27C-22 10-22-9-17-25z',AU(-18,-24,14,26));S(GS,2,'M-11-18C-15-6-15 8-10 20');gem(0,1,far?6:7);
+  if(far)F('rgba(6,3,10,.34)','M-17-25L15-21C62-24 104-10 127-13 160-12 199 17 195 25 184 34 120 34 100 24 50 27 15 23-15 27-22 10-22-9-17-25z');g.restore()};
+ // long front cloth, hanging down behind the crossed shins
+ sway(-20,-cw*1.2,()=>{pl('M-22 10C-20 50-24 84-36 116L-6 148 26 114C32 80 38 50 38 10z',lg(-10,10,0,150,'#2b2438','#0f0b14'),0);band('M-22 20C-20 56-24 86-34 115L-6 143 24 113C31 80 37 56 37 20',6);
+  ob('M8 70C12 84 14 92 22 98 12 110 4 122-4 134-10 122-12 112-14 100-4 92 2 84 8 70z',AU(-12,70,18,134),4);S(GS,2,'M7 82L-2 128M-9 102L4 94 16 100')});
+ // he floats cross-legged: thighs out to the sides, shins crossed in front, the near one on top
+ const lb=sn(1.5)*.012;
+ pl('M44-46C86-44 128-24 144 8 148 34 130 48 108 46 70 38 34 26 8 8z',BK(40,-40,130,50));F('rgba(4,2,8,.6)',fold(50,-30,96,-8,124,26,6));
+ shin(131,19,.215+lb,.98,-1,1);
+ pl('M-28-46C-72-44-114-16-126 22-128 46-112 60-92 56-56 46-16 30 14 8z',BK(-120,-30,0,50));F('rgba(4,2,8,.6)',fold(-34,-30,-84,-8,-114,32,7));
+ shin(-108,30,.17-lb,.97,1,0);
+ }else{
  // ---- legs: he floats, so a matching pair of tall boots hangs down with the toes pointing to the ground
  const boot=(x,y,a,k,far)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(k,k);
   ob('M-22 80C-26 90-24 99-17 103-9 105-3 105 2 110 7 118 11 127 18 134 26 142 38 146 45 141L42 128 0 88z','#17121f',7);S('#5d5274',1.6,'M-23 92C-22 99-15 102-8 103-1 104 3 110 7 117 12 127 18 134 25 139 32 143 39 144 44 140'); // heavy flat sole
@@ -2970,33 +3016,67 @@ return function(s){
  sway(20,s*.04+sn(1.7,1)*.02,()=>{
   pl('M24 10C30 36 34 56 38 78L73 76C74 54 70 28 62 6z',BK(20,10,70,80));boot(57,76,-.1+sn(1.5,2)*.02,.88,1);
   pl('M-54 6C-72 26-82 46-80 72L-40 76C-28 56-14 34-8 12z',BK(-80,10,-20,80));boot(-59,74,.1+sn(1.5)*.02,.96)});
+ }
  // ---- tunic: wrapped front, gold lapels, split skirt
+ if(SIT){
+ pl('M46-58C80-48 112-28 128-2 102-2 76 6 56 21 36 8 20-14 12-46z',BK(20,-50,110,20));band('M127-2C102-2 76 6 57 20',5);
+ pl('M-32-58C-68-46-98-20-110 14-84 8-58 14-38 30-20 8 0-18 4-46z',BK(-100,-40,0,30));band('M-109 13C-84 8-58 14-39 29',5);F('rgba(4,2,8,.6)',fold(-30,-44,-62,-24,-84,6,5)+fold(44,-44,70,-28,90,0,5));
+ }else{
  pl('M44-52C62-10 76 24 86 66 66 60 50 60 36 70 28 40 18 0 12-46z',BK(20,-50,80,70));band('M85 63C66 58 50 58 37 67',5);
  pl('M-30-52C-54-12-72 22-86 58-66 60-48 66-34 78-22 40-10 0 0-46z',BK(-70,-40,-10,70));band('M-84 57C-65 59-48 64-35 75',5);F('rgba(4,2,8,.6)',fold(-28,-40,-46,10,-62,56,5)+fold(40,-40,56,10,62,56,5));
+ }
  pl('M-52-164C-54-120-42-86-32-56L46-56C58-86 70-122 66-164z',BK(-40,-160,50,-60));F('rgba(4,2,8,.6)',fold(-40,-140,-30,-100,-16,-70,6)+fold(56,-140,46,-100,34,-70,6));
+ if(!SIT){
  // long front cloth
  sway(-50,-cw*1.2,()=>{pl('M-14-56C-10 0-20 60-38 108L-6 142 24 104C34 56 36 0 30-56z',lg(-10,-50,0,140,'#2b2438','#0f0b14'),0);band('M-13-52C-9 2-19 60-36 107L-6 137 22 103C32 56 34 0 29-52',6);
   ob('M8-8C12 20 14 34 22 44 12 62 4 78-4 96-10 78-12 64-14 48-4 38 2 20 8-8z',AU(-12,0,18,90),4);S(GS,2,'M7 8L-2 88M-9 50L4 40 16 46')});
+ }
  band('M-44-152C-30-120-10-92 10-74',7);band('M58-152C48-120 32-92 10-74',7);
  // crimson sash and its tails in the wind
- sway(-60,-cw*2,()=>{pl('M-20-60C-50-40-70-8-104 10-92 14-86 20-84 30-56 22-30-4-6-46z',CR(-20,-60,-90,30),2,'#e0606c');pl('M-14-54C-34-20-40 20-62 50-50 50-42 54-38 62-18 34-6-6 4-46z',CR(-14,-54,-44,60),2,'#e0606c')});
+ sway(-60,-cw*2,()=>{if(SIT){pl('M-20-60C-44-46-62-24-88-12-78-8-73-2-72 8-48 2-26-14-6-46z',CR(-20,-60,-80,10),2,'#e0606c');pl('M-12-54C-20-34-22-12-34 8-23 8-16 12-12 20 2 2 8-20 8-46z',CR(-12,-54,-26,20),2,'#e0606c')}else{pl('M-20-60C-50-40-70-8-104 10-92 14-86 20-84 30-56 22-30-4-6-46z',CR(-20,-60,-90,30),2,'#e0606c');pl('M-14-54C-34-20-40 20-62 50-50 50-42 54-38 62-18 34-6-6 4-46z',CR(-14,-54,-44,60),2,'#e0606c')}});
  pl('M-36-74C-10-62 28-62 50-76L52-50C28-36-14-36-38-48z',CR(0,-76,10,-40),2,'#e0606c');S('rgba(20,2,6,.6)',2.4,'M-36-64C-10-52 28-52 50-66M-37-56C-10-44 28-44 51-58');ob('M10-84L30-60 10-34-10-60z',AU(-8,-80,24,-40));gem(10,-60,9);
  // eye amulet
  S(OL,6,'M-30-160C-20-140-6-128 10-124 28-128 42-142 50-160');S(GD,3,'M-30-160C-20-140-6-128 10-124 28-128 42-142 50-160');g.save();g.translate(0,7);halo(10,-114,34,'255,40,50',.5*fl);
  ob('M-16-114C-6-130 26-130 36-114 26-98-6-98-16-114z',AU(-14,-128,30,-100));F('#1a0308','M-9-114C-2-124 22-124 29-114 22-104-2-104-9-114z');g.fillStyle=RD;g.beginPath();g.arc(10,-114,7.4,0,7);g.fill();F('#fff','M10-121C12-116 12-112 10-107 8-112 8-116 10-121z');g.restore();
- // ---- far arm: low and open, magic trailing from the fingers
- halo(128,-2,58,'255,30,44',.75*fl);
- {// a clenched fist: four rolled fingers stepping down in a row, the thumb wrapped over the first (drawn wrist-down, then flipped to hang)
-  const BD='M16 172C20 146 16 122 8 100-1 84-3 62 4 47 10 35 20 28 32 22 42 11 56 5 70 5 84-3 110-3 121 12 131 26 131 46 128 62 124 86 116 106 105 124 98 138 96 154 97 172z',
-   RO=[['M6 46C15 39 24 44 28 55 32 68 31 80 24 86 15 91 5 85 1 74-2 63 0 51 6 46z','#50446a'],['M19 31C30 23 42 28 47 43 52 59 51 75 42 81 32 86 24 75 20 61 16 49 12 38 19 31z','#594c74'],['M39 17C52 8 65 14 70 31 75 48 74 63 64 69 52 73 45 61 41 47 37 35 32 24 39 17z','#62547e'],['M64 7C79-2 96 5 100 22 104 40 100 55 88 59 75 62 69 49 67 35 65 23 58 13 64 7z','#6b5c88']],
-   TM='M124 78C131 56 132 30 121 13 111-1 94-4 83 3 74 10 75 22 84 28 95 32 101 38 100 48 98 62 90 70 80 78 90 100 112 104 124 78z';
-  g.save();g.translate(103,17.5);g.scale(.435,-.435);S(OL,17,BD);F(lg(20,170,100,20,'#40354f','#54476c','#6c5d86'),BD);
-  g.save();g.clip(P(BD));F('rgba(18,10,26,.42)','M-6 82C20 98 50 92 78 76 72 92 66 108 66 128 60 112 40 104 14 106z');F('rgba(18,10,26,.35)','M-6 96C10 110 20 130 26 180L-6 180z');g.restore();
-  for(const[d,c]of RO){S('#0e0915',7,d);F(c,d);g.save();g.clip(P(d));g.translate(5,-6);S('rgba(18,10,26,.4)',9,d);g.restore()}
-  S('#0e0915',7,'M124 78C131 56 132 30 121 13 111-1 94-4 83 3 74 10 75 22 84 28 95 32 101 38 100 48 98 62 90 70 80 78');F(lg(80,0,120,90,'#7a6a96','#64557e','#5a4c72'),TM);
-  S('rgba(14,9,21,.75)',4.5,'M80 78C72 90 66 104 65 122M103 34C110 34 117 31 122 26');S('rgba(14,9,21,.4)',4,'M34 112C42 122 46 134 46 150M112 78C110 92 104 106 96 116');
-  S('rgba(255,120,130,.6)',4.5,'M4 50C1 60 1 70 5 80M80 8C88 0 106 0 116 12');g.restore()}
- pl('M58-160C94-154 116-124 130-86 138-68 148-54 160-42 140-35 118-31 99-35 97-62 84-92 56-114z',BK(70,-150,140,-40));F('rgba(4,2,8,.65)',fold(78,-130,104,-90,112,-42,7)+fold(96,-128,124,-88,142,-48,5));band('M158-43C139-36 118-32 101-36',6);
+ // ---- far arm: elbow at his side, palm up, a dark spellbook floating open over it
+ // hands are drawn upright with the palm to the viewer and the thumb on the right, wrist at (65,176)
+ const hand=(x,y,a,m,fn)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(.44*m,.44);g.translate(-65,-176);fn();g.restore()},
+  digit=(p,c0,c1,cr)=>{const q=tube(p),e=p[p.length-1];g.lineCap='butt';S('#0e0915',7,q.d);g.lineCap='round';F(lg(p[0][0],p[0][1],e[0],e[1],c0,c1),q.d);g.save();g.clip(P(q.d));S('rgba(18,10,26,.42)',11,q.lo);S('rgba(255,120,130,.42)',5,q.hi);g.restore();if(cr)S('rgba(14,9,21,.55)',3,cr)},
+  palm=(d,shade,lines,fs)=>{S(OL,17,d);for(const p of fs)S(OL,17,tube(p).d);F(lg(20,176,100,70,'#40354f','#574a70','#6c5d86'),d);g.save();g.clip(P(d));F('rgba(18,10,26,.35)',shade);g.restore();S('rgba(14,9,21,.5)',3.4,lines)};
+ g.save();g.translate(6,-5);g.scale(-.92,.92);
+ {// open hand, palm up, running straight on from the forearm: thumb along the far edge, little finger in front (drawn at eight times size)
+  const TH='M720 650C700 610 660 596 604 594 566 598 520 588 500 562 484 536 490 504 518 490 556 478 622 485 680 487 716 472 780 460 840 465 890 474 930 496 956 514 990 530 1020 550 1050 580L1080 660 900 680z',
+   HL='M470 650C540 636 590 624 616 602 660 584 690 560 730 530L920 530 920 700 540 770z',
+   IX='M560 652C480 630 424 634 374 636 334 622 304 604 274 586 248 566 222 544 194 540 174 542 168 560 178 576L300 690 540 740z',
+   MD='M540 666C450 652 384 648 340 636 300 620 262 598 228 576 196 552 162 528 130 530 104 536 94 558 104 580 130 606 180 640 230 676L400 750 540 750z',
+   RG='M530 706C420 694 336 684 290 668 250 650 212 624 176 598 146 578 112 570 94 586 80 604 86 628 106 646 136 670 176 698 212 718 270 750 330 792 400 802L530 806z',
+   PK='M540 664C480 670 436 688 398 687 368 685 344 681 316 675 280 664 246 650 214 650 190 654 180 674 188 696 198 716 240 730 290 746 330 760 380 776 420 784 460 792 500 802 560 814z',
+   HM='M505 672C536 646 592 628 640 612 700 590 780 556 850 545 900 538 940 548 975 560 1020 572 1060 590 1090 610L1110 768C1070 768 1030 776 980 782 900 784 820 786 760 798 700 810 640 830 580 832 544 830 516 816 498 802 470 772 474 706 505 672z';
+  g.save();g.translate(-172,-84);g.rotate(.2);g.scale(.125,.125);g.translate(-1040,-650);
+  for(const d of[TH,HL,IX,MD,RG,PK,HM])S(OL,52,d);
+  const tp=(d,c,top,lo,a=.6)=>{S('#120c1a',18,d);F(c,d);g.save();g.clip(P(d));S('rgba(18,10,26,.38)',40,lo);S(`rgba(255,112,122,${a})`,20,top);g.restore()};
+  F('#392e4b',HL);tp(TH,lg(700,470,760,700,'#6c5d86','#4a3e60'),'M500 510C540 478 622 485 680 487 716 472 780 460 840 465 890 474 930 496 956 514','M500 562C520 588 566 598 604 594 660 596 700 610 720 650');
+  S('rgba(18,12,26,.55)',11,'M604 488C592 520 594 560 604 592M686 488C674 516 672 556 682 588');
+  tp(IX,'#44385a','M560 652C480 630 424 634 374 636 334 622 304 604 274 586 248 566 222 544 194 540','M178 576C220 620 260 650 300 690',.4);
+  tp(MD,'#4b3f62','M540 666C450 652 384 648 340 636 300 620 262 598 228 576 196 552 162 528 130 530','M104 580C130 606 180 640 230 676',.4);
+  tp(RG,'#524569','M530 706C420 694 336 684 290 668 250 650 212 624 176 598 146 578 112 570 94 586','M88 628C136 670 176 698 212 718 270 750 330 792 400 802L530 806',.4);
+  tp(PK,lg(300,650,340,800,'#64557e','#483c5c'),'M540 664C480 670 436 688 398 687 368 685 344 681 316 675 280 664 246 650 214 650','M188 696C198 716 240 730 290 746 330 760 380 776 420 784 460 792 500 802 560 814');
+  S('rgba(18,12,26,.5)',11,'M318 678C308 694 308 710 316 726M400 689C390 708 392 728 400 746');
+  F(lg(700,560,740,830,'#6c5d86','#564a70','#372c4a'),HM);g.save();g.clip(P(HM));F('rgba(18,10,26,.32)','M440 790C540 800 620 776 700 752 800 730 900 740 980 732 1050 728 1120 730 1200 724V860H440z');S('rgba(255,112,122,.5)',20,'M505 672C536 646 592 628 640 612 700 590 780 556 850 545 900 538 940 548 975 560');g.restore();
+  S('#120c1a',16,'M512 666C540 645 592 628 640 612 700 590 780 556 850 545 890 540 920 543 946 550');S('rgba(18,12,26,.55)',12,'M505 676C524 692 532 712 528 734M612 624C624 640 630 658 626 676M952 556C964 600 966 650 958 696');g.restore();}
+ pl('M-56-168C-84-164-102-142-110-112-113-102-117-97-124-96-138-97-152-102-163-108-170-94-176-76-178-58-158-50-138-40-118-36-98-33-84-42-78-60-72-78-64-92-54-104z',BK(-60,-170,-130,-40));F('rgba(4,2,8,.65)',fold(-84,-140,-92,-100,-96,-54,8)+fold(-112,-66,-138,-70,-168,-84,7)+fold(-104,-48,-134,-54,-170,-68,5));F('rgba(150,132,186,.35)',fold(-78,-150,-98,-126,-104,-104,4)+fold(-122,-90,-142,-92,-160,-100,4));band('M-164-107C-170-94-175-76-177-59',6);
+ g.restore();
+ // the book: black leather and gold, old pages with burning runes
+ {const by=-166+sn(2,1)*4;halo(226,by-14,96,'255,30,44',.55*fl);g.save();g.translate(236,by-5);g.rotate(sn(1.3)*.02);
+  for(const[i,b]of BOOK.entries())S(OL,10,b.cv);S(OL,12,SPN);
+  for(const b of BOOK){F('#2c2539',b.cv);S(GS,4.6,b.ed);S(GD,3,b.ed)}
+  const half=i=>{const b=BOOK[i];for(const d of[b.fr,b.pg])S(OL,5,d);if(i)S(OL,5,b.sd);
+   F(i?'#77603f':'#9c8058',b.fr);S('rgba(60,34,14,.7)',1.3,b.ls);if(i){F('#b39566',b.sd);S('rgba(60,34,14,.6)',1.3,b.ss)}
+   F(lg(b.e[0],b.e[1],0,0,...(i?['#d3bb88','#c0a26e','#6d5132']:['#efdfb6','#dfc793','#8d6c45'])),b.pg);
+   S('rgba(255,40,54,.28)',5,b.tx);S('#c4142a',2.4,b.tx)};
+  // left half first, then the right half over it: seen from this side the right page curves in front of the spine
+  half(0);half(1);
+  halo(-6,-16,46,'255,60,60',.34*fl);g.restore()}
  // ---- shoulder plates tucked under the collar
  const plate=()=>{ob('M-40-172C-66-184-94-174-110-148-114-134-112-122-108-114-92-126-70-128-46-118-38-134-36-154-40-172z',AU(-104,-178,-40,-118));F('rgba(90,48,8,.5)','M-40-172C-52-150-58-136-60-124-55-122-50-120-46-118-38-134-36-154-40-172z');S(GS,2.8,'M-100-140C-84-158-64-164-46-158');S(GL,2,'M-104-146C-90-168-68-176-48-168');gem(-76,-146,10);};g.save();g.translate(21,-22);g.scale(-.84,.84);plate();g.restore();
  // ---- head: the black hood, its red edge and tall horns
@@ -3068,36 +3148,22 @@ return function(s){
   const BW='M-45-137L37-210 108-151 103-133 37-184-37-119z';ob(BW,lg(-30,-200,95,-130,'#fff0b4','#e0aa42','#8c5c1a'),7);F('#17121f','M-34-135L37-197 98-147 96-140 37-190-32-128z');S('#fff0b4',1.6,'M-41-136L37-206 53-193');
   gem(37,-196,6.5);
  g.restore();
- // ---- near shoulder and raised arm
- {// open hand, palm up, running straight on from the forearm: thumb along the far edge, little finger in front (drawn at eight times size)
-  const TH='M720 650C700 610 660 596 604 594 566 598 520 588 500 562 484 536 490 504 518 490 556 478 622 485 680 487 716 472 780 460 840 465 890 474 930 496 956 514 990 530 1020 550 1050 580L1080 660 900 680z',
-   HL='M470 650C540 636 590 624 616 602 660 584 690 560 730 530L920 530 920 700 540 770z',
-   IX='M560 652C480 630 424 634 374 636 334 622 304 604 274 586 248 566 222 544 194 540 174 542 168 560 178 576L300 690 540 740z',
-   MD='M540 666C450 652 384 648 340 636 300 620 262 598 228 576 196 552 162 528 130 530 104 536 94 558 104 580 130 606 180 640 230 676L400 750 540 750z',
-   RG='M530 706C420 694 336 684 290 668 250 650 212 624 176 598 146 578 112 570 94 586 80 604 86 628 106 646 136 670 176 698 212 718 270 750 330 792 400 802L530 806z',
-   PK='M540 664C480 670 436 688 398 687 368 685 344 681 316 675 280 664 246 650 214 650 190 654 180 674 188 696 198 716 240 730 290 746 330 760 380 776 420 784 460 792 500 802 560 814z',
-   HM='M505 672C536 646 592 628 640 612 700 590 780 556 850 545 900 538 940 548 975 560 1020 572 1060 590 1090 610L1110 768C1070 768 1030 776 980 782 900 784 820 786 760 798 700 810 640 830 580 832 544 830 516 816 498 802 470 772 474 706 505 672z';
-  g.save();g.translate(-158,-151);g.rotate(.24);g.scale(.125,.125);g.translate(-1040,-650);
-  for(const d of[TH,HL,IX,MD,RG,PK,HM])S(OL,52,d);
-  const tp=(d,c,top,lo,a=.6)=>{S('#120c1a',18,d);F(c,d);g.save();g.clip(P(d));S('rgba(18,10,26,.38)',40,lo);S(`rgba(255,112,122,${a})`,20,top);g.restore()};
-  F('#392e4b',HL);tp(TH,lg(700,470,760,700,'#6c5d86','#4a3e60'),'M500 510C540 478 622 485 680 487 716 472 780 460 840 465 890 474 930 496 956 514','M500 562C520 588 566 598 604 594 660 596 700 610 720 650');
-  S('rgba(18,12,26,.55)',11,'M604 488C592 520 594 560 604 592M686 488C674 516 672 556 682 588');
-  tp(IX,'#44385a','M560 652C480 630 424 634 374 636 334 622 304 604 274 586 248 566 222 544 194 540','M178 576C220 620 260 650 300 690',.4);
-  tp(MD,'#4b3f62','M540 666C450 652 384 648 340 636 300 620 262 598 228 576 196 552 162 528 130 530','M104 580C130 606 180 640 230 676',.4);
-  tp(RG,'#524569','M530 706C420 694 336 684 290 668 250 650 212 624 176 598 146 578 112 570 94 586','M88 628C136 670 176 698 212 718 270 750 330 792 400 802L530 806',.4);
-  tp(PK,lg(300,650,340,800,'#64557e','#483c5c'),'M540 664C480 670 436 688 398 687 368 685 344 681 316 675 280 664 246 650 214 650','M188 696C198 716 240 730 290 746 330 760 380 776 420 784 460 792 500 802 560 814');
-  S('rgba(18,12,26,.5)',11,'M318 678C308 694 308 710 316 726M400 689C390 708 392 728 400 746');
-  F(lg(700,560,740,830,'#6c5d86','#564a70','#372c4a'),HM);g.save();g.clip(P(HM));F('rgba(18,10,26,.32)','M440 790C540 800 620 776 700 752 800 730 900 740 980 732 1050 728 1120 730 1200 724V860H440z');S('rgba(255,112,122,.5)',20,'M505 672C536 646 592 628 640 612 700 590 780 556 850 545 900 538 940 548 975 560');g.restore();
-  S('#120c1a',16,'M512 666C540 645 592 628 640 612 700 590 780 556 850 545 890 540 920 543 946 550');S('rgba(18,12,26,.55)',12,'M505 676C524 692 532 712 528 734M612 624C624 640 630 658 626 676M952 556C964 600 966 650 958 696');g.restore();}
- pl('M-56-168C-80-162-98-152-114-149-128-153-139-162-148-172-155-158-161-142-164-125-146-116-128-101-108-93-90-87-70-93-58-106z',BK(-70,-170,-130,-90));F('rgba(4,2,8,.65)',fold(-90,-136,-122,-126,-150,-146,7)+fold(-76,-108,-112,-102,-152,-130,6));band('M-149-171C-155-158-160-142-163-126',6);
+ // ---- near arm: raised, two fingers up in a sorcerer's seal, the thumb closing over the other two
+ hand(-169,-127,-.2,1,()=>{
+  const f2=[[[96,104,14],[101,50,12],[103,12,11],[101,-22,7.800]],[[74,102,14],[78,40,12.500],[80,-2,11.500],[82,-38,8.200]]];
+  palm('M32 182C30 158 15 134 14 108 14 90 22 80 44 78L98 76C113 78 119 92 117 110 114 136 104 156 99 182z','M8 126C20 150 30 162 34 190L0 190zM62 190C70 172 90 158 116 126L122 190z','M34 146C42 152 52 154 62 152',f2);
+  digit(f2[0],'#64567f','#80709c','M90 52C96 56 106 56 112 52M93 14C98 18 107 18 113 14');
+  digit(f2[1],'#64567f','#8474a2','M66 43C72 47 83 47 89 43M69 1C75 5 85 5 91 1');
+  // ring and little finger folded down into the palm
+  for(const[d,c,l]of[['M14 96C13 80 35 76 39 91L42 122C42 134 23 135 20 123z','#5a4c74','M17 104C23 108 32 107 39 103'],['M38 88C38 73 63 70 65 86L66 120C66 133 44 135 42 122z','#62547e','M41 98C48 102 58 101 65 97']]){S('#0e0915',8,d);F(c,d);g.save();g.clip(P(d));g.translate(-5,0);S('rgba(255,120,130,.3)',5,d);g.translate(10,-4);S('rgba(18,10,26,.4)',10,d);g.restore();S('rgba(14,9,21,.55)',3,l)}
+  digit([[102,152,19],[91,129,15],[67,116,12.500],[42,115,9]],'#574a70','#8272a0','M82 114C80 122 79 130 81 138')});
+ pl('M-56-168C-84-162-104-138-116-112-120-105-127-105-131-112L-150-141C-164-137-179-129-191-119-185-92-173-58-154-42-136-32-112-40-98-58-84-76-68-92-54-104z',BK(-60,-160,-170,-50));F('rgba(4,2,8,.65)',fold(-78,-142,-104,-108,-116,-60,8)+fold(-128,-54,-152,-74,-178,-112,7)+fold(-112,-52,-140,-76,-164,-122,6));F('rgba(150,132,186,.35)',fold(-74,-152,-98,-132,-110,-106,4)+fold(-134,-100,-142,-114,-152,-130,4));band('M-150-140C-164-137-179-129-190-120',6);
  plate();
- // ---- spell circle, orb and hand
- halo(ox,oy,104,'255,24,40',.4*fl);
- g.save();g.translate(ox,oy);g.rotate(-.22);g.scale(.86,1);
- for(const[d,a,w]of[[M1,0,3.4],[M2,t*.5,2.6],[M3,-t*.8,2.8]]){g.save();g.rotate(a);S('rgba(255,24,44,.35)',w+6,d);S(RD,w+1.6,d);S('#ffd0c8',w*.42,d);g.restore()}
- g.save();g.rotate(t*.5);F(RD,TH);g.restore();g.restore();
- {const r=17+sn(6)*1.6;halo(ox,oy-6,r*2.4,'255,30,46',.9*fl);g.fillStyle=RD;g.beginPath();g.arc(ox,oy-6,r,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ox,oy-6,r*.62,0,7);g.fill()}
- for(let i=0;i<9;i++){const u=RM?(i*.37)%1:(t*.35+i*.37)%1,x=(i<6?ox:130)+Math.sin(i*2.4+u*3)*(i<6?70:26),y=(i<6?-170:20)-u*110;g.globalAlpha=A0*(1-u)*.9;g.fillStyle=i%2?'#ff5a50':'#ffb0a0';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+3,y);g.lineTo(x,y+5);g.lineTo(x-3,y);g.fill()}g.globalAlpha=A0;
+ // ---- the spell held on the two raised fingertips
+ halo(ox,oy,74,'255,24,40',.5*fl);
+ g.save();g.translate(ox,oy);g.scale(.62,.62);for(const[d,a,w]of[[M3,t*.9,2.8],[poly(3,34,Math.PI/2),t*.9,2.8]]){g.save();g.rotate(a);S('rgba(255,24,44,.35)',w+6,d);S(RD,w+1.6,d);S('#ffd0c8',w*.42,d);g.restore()}g.restore();
+ {const r=9+sn(6)*1;halo(ox,oy,r*2.8,'255,30,46',.9*fl);g.fillStyle=RD;g.beginPath();g.arc(ox,oy,r,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(ox,oy,r*.6,0,7);g.fill()}
+ for(let i=0;i<9;i++){const u=RM?(i*.37)%1:(t*.35+i*.37)%1,x=(i<4?ox:226)+Math.sin(i*2.4+u*3)*(i<4?34:48),y=(i<4?oy+20:-176)-u*110;g.globalAlpha=A0*(1-u)*.9;g.fillStyle=i%2?'#ff5a50':'#ffb0a0';g.beginPath();g.moveTo(x,y-5);g.lineTo(x+3,y);g.lineTo(x,y+5);g.lineTo(x-3,y);g.fill()}g.globalAlpha=A0;
  g.restore();
 }})();
 // THE AZURE WANDERER (remodel, dev 0.9.13; replaced the front-facing one): three-quarter view, a calm young wanderer with long azure hair and golden slit eyes. Open black
